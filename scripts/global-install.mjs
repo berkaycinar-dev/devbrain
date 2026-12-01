@@ -1,6 +1,6 @@
 // İsteğe bağlı global köprü: beyni her proje klasöründen kullanılabilir yapar.
-//   node scripts/global-kur.mjs          kur / güncelle
-//   node scripts/global-kur.mjs --kaldir kaldır
+//   node scripts/global-install.mjs          kur / güncelle
+//   node scripts/global-install.mjs --kaldir kaldır
 // Yaptıkları: ~/.claude/skills/<skill> altına vault yolunu içeren kopyalar,
 // ~/.claude/CLAUDE.md içine işaretli kısa bir blok. Başka hiçbir dosyaya dokunmaz.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -28,7 +28,7 @@ function stripBlock(text) {
 
 const block = `${BEGIN}
 ## İkinci beyin
-Proje hafızam şurada: \`${vault}\`. Yeni proje başlatırken, mimari ya da stack kararı verirken, "daha önce nasıl yapmıştık" sorulduğunda oradan oku (\`10-Ben/\`, \`20-Stack/\`, \`30-Projeler/_Index.md\`, \`40-Desenler/\`, \`50-Playbook/\`). Düzeltmelerimi, kararlarımı ve anlamlı oturum sonuçlarını \`beyin\` skill'iyle oraya yaz. Proje kodunu oraya kopyalama.
+Proje hafızam şurada: \`${vault}\`. Yeni proje başlatırken, mimari ya da stack kararı verirken, "daha önce nasıl yapmıştık" sorulduğunda oradan oku (\`10-Me/\`, \`20-Stack/\`, \`30-Projects/_Index.md\`, \`40-Patterns/\`, \`50-Playbook/\`). Düzeltmelerimi, kararlarımı ve anlamlı oturum sonuçlarını \`beyin\` skill'iyle oraya yaz. Proje kodunu oraya kopyalama.
 ${END}`;
 
 mkdirSync(SKILLS_DST, { recursive: true });

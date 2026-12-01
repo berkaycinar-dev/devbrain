@@ -12,8 +12,8 @@ Herkes için aynı şablonla başlar ama her kullanıcıda farklı bir beyne dö
 
 ```mermaid
 flowchart LR
-    A["GitHub repoların"] -->|"kurulum / proje-analiz"| B["Profil · Stack · Desenler · Playbook"]
-    B -->|"yeni-proje"| C["Senin tarzında yeni proje"]
+    A["GitHub repoların"] -->|"setup / project-analysis"| B["Profil · Stack · Desenler · Playbook"]
+    B -->|"new-project"| C["Senin tarzında yeni proje"]
     C -->|"kararlar, düzeltmeler"| B
 ```
 
@@ -47,14 +47,14 @@ claude
 Beyin klasörü kontrol merkezidir: Claude'u burada açarsın, kod ise projenin kendi klasöründe (beynin yanında, dışında) yaşar.
 
 1. **Başlat:** "Masaüstünde `todo-app` diye yeni bir klasör kur, şöyle bir proje …" → senin stack'inle öneri, onaydan sonra klasör + `git init` + iskelet.
-2. **Bağla:** proje `30-Projeler/<slug>/Proje.md` dosyasına `yol:` ile kaydedilir ve klasör Claude'un erişim listesine eklenir (`.claude/settings.local.json`, git dışı).
-3. **Yönet:** "anchorly'de şunu yap" dediğinde yol `Proje.md`'den okunur, projenin kural ve kararları uygulanır. Kod proje klasörüne, karar ve dersler beyne yazılır.
+2. **Bağla:** proje `30-Projects/<slug>/Project.md` dosyasına `yol:` ile kaydedilir ve klasör Claude'un erişim listesine eklenir (`.claude/settings.local.json`, git dışı).
+3. **Yönet:** "anchorly'de şunu yap" dediğinde yol `Project.md`'den okunur, projenin kural ve kararları uygulanır. Kod proje klasörüne, karar ve dersler beyne yazılır.
 4. **Takip:** her oturum başında aktif projelerin klasörü, branch'i, son commit'i ve commit'lenmemiş değişiklikleri özetlenir.
 
 ```sh
-node scripts/proje.mjs bagla <slug> <mutlak-yol>   # mevcut bir projeyi bağla
-node scripts/proje.mjs ayir <slug>                 # erişimi kaldır
-node scripts/proje.mjs durum                       # aktif projelerin özeti
+node scripts/project.mjs bagla <slug> <mutlak-yol>   # mevcut bir projeyi bağla
+node scripts/project.mjs ayir <slug>                 # erişimi kaldır
+node scripts/project.mjs durum                       # aktif projelerin özeti
 ```
 
 ### Başka proje klasörlerinde kullanmak (isteğe bağlı)
@@ -62,8 +62,8 @@ node scripts/proje.mjs durum                       # aktif projelerin özeti
 Asıl iş proje klasörlerinde yapıldığı için beyni her yerden erişilebilir yapabilirsin:
 
 ```sh
-node scripts/global-kur.mjs          # kur veya güncelle
-node scripts/global-kur.mjs --kaldir # kaldır
+node scripts/global-install.mjs          # kur veya güncelle
+node scripts/global-install.mjs --kaldir # kaldır
 ```
 
 Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md` dosyasına işaretli kısa bir blok ekler. Başka hiçbir dosyaya dokunmaz.
@@ -87,28 +87,28 @@ CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
 .claude/
   settings.json           SessionStart hook kaydı
   hooks/session-start.mjs eksik dosyaları oluşturur, kısa bağlam verir
-  skills/                 kurulum · proje-analiz · beyin · yeni-proje
+  skills/                 setup · project-analysis · brain · new-project
 scripts/
   init.mjs                başlangıç dosyaları (var olana dokunmaz)
   github.mjs              repo listeleme, geçici klonlama, temizlik
-  proje.mjs               proje klasörü bağlama, erişim, durum özeti
-  global-kur.mjs          isteğe bağlı global köprü
-Sablonlar/                Proje, Desen şablonları
-00-Gelen/                 ham fikirler
-10-Ben/                   Profil · Çalışma tarzı · Zevk · Kurallar
+  project.mjs               proje klasörü bağlama, erişim, durum özeti
+  global-install.mjs          isteğe bağlı global köprü
+Templates/                Proje, Desen şablonları
+00-Inbox/                 ham fikirler
+10-Me/                   Profil · Çalışma tarzı · Zevk · Kurallar
 20-Stack/                 Frontend · Backend · Veri ve Altyapı · Araç ve AI
-30-Projeler/<slug>/       her proje için Proje.md
-40-Desenler/              tekrar kullanılan çözümler
+30-Projects/<slug>/       her proje için Project.md
+40-Patterns/              tekrar kullanılan çözümler
 50-Playbook/              adım adım geliştirme akışın
-60-Dersler/               hatalar ve öğrenilenler
-90-Arsiv/                 biten işler, eski oturumlar
-Oturum/                   son oturum kartları, açık konular
+60-Lessons/               hatalar ve öğrenilenler
+90-Archive/                 biten işler, eski oturumlar
+Session/                   son oturum kartları, açık konular
 ```
 
 ## Gizlilik
 
 - Her şey yerel Markdown dosyalarında durur. Ayrı bir sunucu, veritabanı ya da API anahtarı yok.
-- Kişisel klasörler (`10-Ben/`, `30-Projeler/` …) **`.gitignore` ile varsayılan olarak paylaşım dışıdır.** Bu repoyu fork'layıp push'lasan bile profilin gitmez. Beynini kendi özel reponda yedeklemek istersen `.gitignore`'daki ilgili bloğu sil.
+- Kişisel klasörler (`10-Me/`, `30-Projects/` …) **`.gitignore` ile varsayılan olarak paylaşım dışıdır.** Bu repoyu fork'layıp push'lasan bile profilin gitmez. Beynini kendi özel reponda yedeklemek istersen `.gitignore`'daki ilgili bloğu sil.
 - Repolar işletim sisteminin geçici klasörüne klonlanır ve analizden sonra silinir; içlerindeki hiçbir script çalıştırılmaz. Proje kodu beyne kopyalanmaz; `.env` ve gizli değerler okunmaz, yazılmaz.
 - Ajanın okuduğu içerik kullandığın AI sağlayıcısına gider. "Yerel" sözü dosyaların yeri için geçerli, modelin çalıştığı yer için değil.
 

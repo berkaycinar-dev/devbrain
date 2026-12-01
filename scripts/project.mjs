@@ -1,7 +1,7 @@
 // Beyin klasöründen yönetilen projeler: yol kaydı, izin ve durum özeti.
-//   node scripts/proje.mjs bagla <slug> <yol>   Proje.md'ye yol yazar, klasörü Claude'un erişimine ekler
-//   node scripts/proje.mjs ayir <slug>          erişimi kaldırır (Proje.md'deki yol kalır)
-//   node scripts/proje.mjs durum [--json]       aktif projelerin yolu ve git özeti
+//   node scripts/project.mjs bagla <slug> <yol>   Project.md'ye yol yazar, klasörü Claude'un erişimine ekler
+//   node scripts/project.mjs ayir <slug>          erişimi kaldırır (Project.md'deki yol kalır)
+//   node scripts/project.mjs durum [--json]       aktif projelerin yolu ve git özeti
 // Erişim listesi .claude/settings.local.json'da tutulur (kişisel, git dışı).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT } from "./init.mjs";
 
-const PROJ = join(ROOT, "30-Projeler");
+const PROJ = join(ROOT, "30-Projects");
 const LOCAL = join(ROOT, ".claude", "settings.local.json");
 const norm = (p) => resolve(p).replace(/\\/g, "/");
 
@@ -32,9 +32,9 @@ export function parseYol(v) {
 export function projeler() {
   if (!existsSync(PROJ)) return [];
   return readdirSync(PROJ, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(join(PROJ, d.name, "Proje.md")))
+    .filter((d) => d.isDirectory() && existsSync(join(PROJ, d.name, "Project.md")))
     .map((d) => {
-      const fm = frontmatter(readFileSync(join(PROJ, d.name, "Proje.md"), "utf8").replace(/\r\n/g, "\n"));
+      const fm = frontmatter(readFileSync(join(PROJ, d.name, "Project.md"), "utf8").replace(/\r\n/g, "\n"));
       return { slug: d.name, durum: fm.durum || "", yollar: parseYol(fm.yol) };
     });
 }
@@ -82,7 +82,7 @@ function bagla(slug, yolArg) {
   if (!rel.startsWith("..") && !isAbsolute(rel)) throw new Error("proje klasörü beyin klasörünün içinde olamaz");
   if (!existsSync(yol)) throw new Error(`klasör yok: ${yol}`);
 
-  const md = join(PROJ, slug, "Proje.md");
+  const md = join(PROJ, slug, "Project.md");
   if (existsSync(md)) {
     let t = readFileSync(md, "utf8").replace(/\r\n/g, "\n");
     const fm = frontmatter(t);
@@ -93,7 +93,7 @@ function bagla(slug, yolArg) {
       writeFileSync(md, t, "utf8");
     }
   } else {
-    console.log(`uyarı: 30-Projeler/${slug}/Proje.md yok, yalnızca erişim eklendi`);
+    console.log(`uyarı: 30-Projects/${slug}/Project.md yok, yalnızca erişim eklendi`);
   }
   setDirs((d) => [...d, yol]);
   console.log(`bağlandı: ${slug} → ${yol}`);

@@ -1,4 +1,4 @@
-// GitHub yardımcısı: kurulum ve proje-analiz skill'leri kullanır. Bağımlılık yok (Node 18+ ve git).
+// GitHub yardımcısı: setup ve project-analysis skill'leri kullanır. Bağımlılık yok (Node 18+ ve git).
 //
 //   node scripts/github.mjs list <kullanıcı | profil-url>   repoları JSON olarak listeler
 //   node scripts/github.mjs clone <sahip/repo | url> ...    geçici klasöre klonlar, yolları yazar

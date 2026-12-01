@@ -3,7 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, ensureStarter } from "../../scripts/init.mjs";
-import { durum } from "../../scripts/proje.mjs";
+import { durum } from "../../scripts/project.mjs";
 
 let created = [];
 try {
@@ -21,7 +21,7 @@ function read(rel, max) {
 }
 
 function lastCard() {
-  const t = read("Oturum/Son-Oturum.md", 20000);
+  const t = read("Session/Last-Session.md", 20000);
   if (!t) return null;
   const parts = t.split(/^## /m).slice(1);
   return parts.length ? "## " + parts[0].trim().slice(0, 1500) : null;
@@ -30,7 +30,7 @@ function lastCard() {
 function aktifKlasorler() {
   try {
     const satirlar = durum().flatMap((p) =>
-      p.yollar.map((y) => `- ${p.slug}${y.bagli ? "" : " (erişim yok: node scripts/proje.mjs bagla)"} · ${y.yol} · ${y.ozet}`)
+      p.yollar.map((y) => `- ${p.slug}${y.bagli ? "" : " (erişim yok: node scripts/project.mjs bagla)"} · ${y.yol} · ${y.ozet}`)
     );
     return satirlar.length ? satirlar.join("\n") : null;
   } catch {
@@ -38,7 +38,7 @@ function aktifKlasorler() {
   }
 }
 
-const profil = read("10-Ben/Profil.md", 2000) || "";
+const profil = read("10-Me/Profile.md", 2000) || "";
 const bos = /^durum:\s*bos/m.test(profil);
 
 const now = new Date();
@@ -49,17 +49,17 @@ let out = `# İkinci beyin bağlamı (now=${stamp})\nKök: ${ROOT}\nAşağıdaki
 
 if (bos) {
   out +=
-    "\n=== KURULUM GEREKLİ ===\nProfil henüz boş. Kullanıcının ilk mesajı ne olursa olsun kısaca selamla ve `kurulum` skill'ini başlat: " +
+    "\n=== KURULUM GEREKLİ ===\nProfil henüz boş. Kullanıcının ilk mesajı ne olursa olsun kısaca selamla ve `setup` skill'ini başlat: " +
     "2-3 soruyla tanış, GitHub profil linkini iste, repoları inceleyip beyni oturt. Kullanıcı başka bir iş istiyorsa önce onu yap, sonra kurulumu öner.\n";
   if (created.length) out += `Başlangıç dosyaları oluşturuldu: ${created.length} dosya.\n`;
 } else {
   const sections = [
-    ["Kurallar", read("10-Ben/Kurallar.md", 2500)],
+    ["Kurallar", read("10-Me/Rules.md", 2500)],
     ["Profil", profil],
-    ["Projeler", read("30-Projeler/_Index.md", 2500)],
+    ["Projeler", read("30-Projects/_Index.md", 2500)],
     ["Aktif proje klasörleri", aktifKlasorler()],
     ["Son oturum", lastCard()],
-    ["Açık konular", read("Oturum/Acik-Konular.md", 1500)],
+    ["Açık konular", read("Session/Open-Topics.md", 1500)],
   ];
   for (const [title, body] of sections) if (body) out += `\n=== ${title} ===\n${body}\n`;
 }

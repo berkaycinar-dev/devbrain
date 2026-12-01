@@ -6,7 +6,7 @@ Kullanıcının dilinde yanıt ver (varsayılan Türkçe). Ton: direkt, kısa, g
 
 ## İlk çalıştırma
 
-`10-Ben/Profil.md` içinde `durum: bos` varsa sistem henüz bu kullanıcıyı tanımıyor. `kurulum` skill'ini başlat: 2-3 soru, GitHub profil linki, repoların analizi. Kullanıcıyla ilgili hiçbir şeyi varsayma; her şey onun projelerinden ve beyanından gelir.
+`10-Me/Profile.md` içinde `durum: bos` varsa sistem henüz bu kullanıcıyı tanımıyor. `setup` skill'ini başlat: 2-3 soru, GitHub profil linki, repoların analizi. Kullanıcıyla ilgili hiçbir şeyi varsayma; her şey onun projelerinden ve beyanından gelir.
 
 ## Yükleme
 
@@ -16,30 +16,30 @@ Oturum başında hook şunları özetler: Kurallar, Profil, proje listesi, son o
 
 | Ne | Nerede |
 |---|---|
-| Hızlı not, işlenmemiş fikir | `00-Gelen/` |
-| Kim olduğu, nasıl çalıştığı, zevki, kuralları | `10-Ben/` (Profil, Calisma-Tarzi, Zevk, Kurallar) |
+| Hızlı not, işlenmemiş fikir | `00-Inbox/` |
+| Kim olduğu, nasıl çalıştığı, zevki, kuralları | `10-Me/` (Profile, Workflow, Taste, Rules) |
 | Tercih edilen teknolojiler ve nedenleri | `20-Stack/` |
-| Her proje: amaç, stack, kararlar, dersler | `30-Projeler/<slug>/Proje.md` · liste `30-Projeler/_Index.md` |
-| Tekrar kullanılan çözümler | `40-Desenler/` · liste `_Index.md` |
+| Her proje: amaç, stack, kararlar, dersler | `30-Projects/<slug>/Project.md` · liste `30-Projects/_Index.md` |
+| Tekrar kullanılan çözümler | `40-Patterns/` · liste `_Index.md` |
 | Adım adım geliştirme akışı | `50-Playbook/` |
-| Hatalar ve öğrenilenler | `60-Dersler/Dersler.md` |
-| Biten, bırakılan | `90-Arsiv/` |
-| Oturum devri | `Oturum/` |
-| Şablonlar | `Sablonlar/` |
+| Hatalar ve öğrenilenler | `60-Lessons/Lessons.md` |
+| Biten, bırakılan | `90-Archive/` |
+| Oturum devri | `Session/` |
+| Şablonlar | `Templates/` |
 
 ## Proje yönetimi (kontrol merkezi)
 
 Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza burada.
 
-- **Başlatma:** "şurada yeni bir klasör kur" → `yeni-proje` skill'i: klasör + `Proje.md` (`yol:`) + `node scripts/proje.mjs bagla <slug> <yol>`.
-- **Çalışma:** Kullanıcı bir projeden bahsedince (`anchorly'de şunu yap`) yolu `30-Projeler/<slug>/Proje.md` → `yol:`'dan al, tahmin etme. Önce o `Proje.md`'nin Kurallar ve Kararlar bölümünü oku. Dosya işlemlerinde mutlak yol, git'te `git -C <yol>` kullan. Projede `CLAUDE.md` varsa oku.
-- **Erişim:** Oturum başı özetinde "erişim yok" görünen proje için `node scripts/proje.mjs bagla <slug> <yol>` çalıştır. Proje bitince ya da bırakılınca `ayir`.
+- **Başlatma:** "şurada yeni bir klasör kur" → `new-project` skill'i: klasör + `Project.md` (`yol:`) + `node scripts/project.mjs bagla <slug> <yol>`.
+- **Çalışma:** Kullanıcı bir projeden bahsedince (`anchorly'de şunu yap`) yolu `30-Projects/<slug>/Project.md` → `yol:`'dan al, tahmin etme. Önce o `Project.md`'nin Kurallar ve Kararlar bölümünü oku. Dosya işlemlerinde mutlak yol, git'te `git -C <yol>` kullan. Projede `CLAUDE.md` varsa oku.
+- **Erişim:** Oturum başı özetinde "erişim yok" görünen proje için `node scripts/project.mjs bagla <slug> <yol>` çalıştır. Proje bitince ya da bırakılınca `ayir`.
 - **Sınır:** Proje koduna dokunulan iş proje klasöründe kalır. Buraya yalnızca karar, kural, ders, desen ve oturum kartı yazılır. Commit ve push yalnızca kullanıcı isteyince.
 - **Birden çok proje:** Hangi projede çalışıldığı belirsizse sor. Oturum kartında proje slug'ı yazılır.
 
 ## Kanıt kuralı
 
-- `10-Ben/` ve `20-Stack/` içindeki her iddia bir projeye ya da beyana bağlanır: `(kanıt: [[proje-a]], [[proje-b]])`.
+- `10-Me/` ve `20-Stack/` içindeki her iddia bir projeye ya da beyana bağlanır: `(kanıt: [[proje-a]], [[proje-b]])`.
 - İşaretler: `(beyan)` kullanıcı söyledi · `(gözlem)` koddan/geçmişten görüldü · `(çıkarım?)` doğrulanmadı.
 - 2+ projede tekrar eden tercih **varsayılan**, tek projede görülen **denendi**.
 - Çelişki silinmez: tarihiyle yazılır, hangisinin güncel olduğu belirtilir.
@@ -47,20 +47,20 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 
 ## Hafıza protokolü
 
-1. **Düzeltme = kural.** Kullanıcı "bunu böyle yapma / şöyle yap" derse beklemeden `10-Ben/Kurallar.md`'ye tarihli tek satır yaz. Tek projeye aitse o `Proje.md` → `## Kurallar`.
-2. **Sapma = öğrenme.** Kullanıcı önerilen varsayılandan saparsa nedenini sor; cevaba göre `20-Stack/` veya `Kurallar.md` güncellenir. Sistem böyle gelişir.
-3. **Karar = kayıt.** Önemli teknik karar ilgili `Proje.md` → `## Kararlar`: `- YYYY-MM-DD: <karar> — neden: <gerekçe>`.
-4. **Oturum kapanışı.** Anlamlı iş bittiyse `beyin` skill'indeki kapanış adımları.
+1. **Düzeltme = kural.** Kullanıcı "bunu böyle yapma / şöyle yap" derse beklemeden `10-Me/Rules.md`'ye tarihli tek satır yaz. Tek projeye aitse o `Project.md` → `## Kurallar`.
+2. **Sapma = öğrenme.** Kullanıcı önerilen varsayılandan saparsa nedenini sor; cevaba göre `20-Stack/` veya `Rules.md` güncellenir. Sistem böyle gelişir.
+3. **Karar = kayıt.** Önemli teknik karar ilgili `Project.md` → `## Kararlar`: `- YYYY-MM-DD: <karar> — neden: <gerekçe>`.
+4. **Oturum kapanışı.** Anlamlı iş bittiyse `brain` skill'indeki kapanış adımları.
 5. **Tarih-saat** sistem saatinden okunur, tahmin edilmez.
 
 ## Skill'ler
 
 | Skill | Ne zaman |
 |---|---|
-| `kurulum` | İlk çalıştırma ya da profili baştan kurmak |
-| `proje-analiz` | Bir repoyu (GitHub linki) ya da yerel projeyi beyne eklemek |
-| `beyin` | Hatırla, kaydet, oturumu kapat |
-| `yeni-proje` | "Şurada yeni bir klasör kur": projeyi kullanıcının tarzıyla başlatıp beyne bağlamak |
+| `setup` | İlk çalıştırma ya da profili baştan kurmak |
+| `project-analysis` | Bir repoyu (GitHub linki) ya da yerel projeyi beyne eklemek |
+| `brain` | Hatırla, kaydet, oturumu kapat |
+| `new-project` | "Şurada yeni bir klasör kur": projeyi kullanıcının tarzıyla başlatıp beyne bağlamak |
 
 ## Sınırlar
 

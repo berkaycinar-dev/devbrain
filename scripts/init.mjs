@@ -17,12 +17,12 @@ ${satirlar.map((s) => `| ${s} | | | | |`).join("\n")}
 `;
 
 export const STARTER = {
-  "10-Ben/Profil.md": `---
+  "10-Me/Profile.md": `---
 durum: bos
 ---
 # Profil
 
-<!-- kurulum skill'i doldurur. "durum: bos" satırı kaldırılınca profil hazır sayılır. -->
+<!-- setup skill'i doldurur. "durum: bos" satırı kaldırılınca profil hazır sayılır. -->
 
 ## Kim
 - Ad / hitap:
@@ -36,7 +36,7 @@ durum: bos
 
 ## Gelişim alanları (kendi beyanı)
 `,
-  "10-Ben/Calisma-Tarzi.md": `# Çalışma Tarzı
+  "10-Me/Workflow.md": `# Çalışma Tarzı
 
 Nasıl geliştiriyor? Her madde kanıtlı: \`(kanıt: [[proje]])\`, \`(beyan)\`, \`(gözlem)\`, \`(çıkarım?)\`
 
@@ -53,7 +53,7 @@ Nasıl geliştiriyor? Her madde kanıtlı: \`(kanıt: [[proje]])\`, \`(beyan)\`,
 
 ## AI / ajan kullanımı
 `,
-  "10-Ben/Zevk.md": `# Zevk
+  "10-Me/Taste.md": `# Zevk
 
 Neyi beğeniyor, neyi beğenmiyor? Arayüz, kod, ürün.
 
@@ -66,7 +66,7 @@ Neyi beğeniyor, neyi beğenmiyor? Arayüz, kod, ürün.
 
 ## Sevmedikleri
 `,
-  "10-Ben/Kurallar.md": `# Kurallar
+  "10-Me/Rules.md": `# Kurallar
 
 Kullanıcının düzeltmeleri ve açık tercihleri. Tarihli, tek satır. Her oturumda yüklenir, kısa tut.
 
@@ -80,21 +80,21 @@ Kullanıcının düzeltmeleri ve açık tercihleri. Tarihli, tek satır. Her otu
 `,
   "20-Stack/Frontend.md": stack("Frontend", ["Framework", "Build aracı", "Stil", "Routing", "State / veri", "UI bileşenleri", "Test", "Dil (JS/TS)"]),
   "20-Stack/Backend.md": stack("Backend", ["Dil / runtime", "Framework", "Doğrulama", "ORM / sorgu", "Auth", "Loglama", "API dokümanı", "Test"]),
-  "20-Stack/Veri-ve-Altyapi.md": stack("Veri ve Altyapı", ["Veritabanı", "Cache / kuyruk", "Frontend hosting", "Backend hosting", "DB hosting", "CI", "Container", "Mail / dış servis"]),
-  "20-Stack/Arac-ve-AI.md": stack("Araç ve AI", ["Editör", "AI asistanı", "Ajan kullanımı", "Lint / format", "API test aracı", "Tasarım aracı"]),
-  "30-Projeler/_Index.md": `# Projeler
+  "20-Stack/Data-and-Infra.md": stack("Veri ve Altyapı", ["Veritabanı", "Cache / kuyruk", "Frontend hosting", "Backend hosting", "DB hosting", "CI", "Container", "Mail / dış servis"]),
+  "20-Stack/Tools-and-AI.md": stack("Araç ve AI", ["Editör", "AI asistanı", "Ajan kullanımı", "Lint / format", "API test aracı", "Tasarım aracı"]),
+  "30-Projects/_Index.md": `# Projeler
 
-Her proje tek satır: \`- [[<slug>/Proje|Ad]] — tür · stack · durum · tarih\`
+Her proje tek satır: \`- [[<slug>/Project|Ad]] — tür · stack · durum · tarih\`
 
 `,
-  "40-Desenler/_Index.md": `# Desenler
+  "40-Patterns/_Index.md": `# Desenler
 
 Tekrar kullanılan çözümler. Tek satır: \`- [[<ad>]] — alan · ne çözer · kanıt projeler\`
 
 `,
-  "50-Playbook/Yeni-Proje.md": `# Yeni proje playbook'u
+  "50-Playbook/New-Project.md": `# Yeni proje playbook'u
 
-Kullanıcının geçmiş projelerinden çıkarılmış adım sırası. kurulum / proje-analiz skill'leri doldurur, kullanıcı düzelttikçe güncellenir.
+Kullanıcının geçmiş projelerinden çıkarılmış adım sırası. setup / project-analysis skill'leri doldurur, kullanıcı düzelttikçe güncellenir.
 
 ## 0. Fikir ve kapsam
 
@@ -112,18 +112,18 @@ Kullanıcının geçmiş projelerinden çıkarılmış adım sırası. kurulum /
 
 ## 7. Dokümantasyon ve sunum
 `,
-  "60-Dersler/Dersler.md": `# Dersler
+  "60-Lessons/Lessons.md": `# Dersler
 
 \`- YYYY-MM-DD [proje]: ders — kaynak\`
 
 `,
-  "Oturum/Son-Oturum.md": `# Son Oturum
+  "Session/Last-Session.md": `# Son Oturum
 
-En yeni kart en üstte. Son 5 kart kalır, eskiler \`90-Arsiv/Oturumlar.md\`'ye.
+En yeni kart en üstte. Son 5 kart kalır, eskiler \`90-Archive/Sessions.md\`'ye.
 
 <!-- KARTLAR -->
 `,
-  "Oturum/Acik-Konular.md": `# Açık Konular
+  "Session/Open-Topics.md": `# Açık Konular
 
 ## Açık
 

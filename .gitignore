@@ -2,15 +2,15 @@
 # Bu klasörler SENİN beynin. Varsayılan olarak paylaşılmaz; sadece
 # her klasördeki README.md repoda kalır.
 # Beynini kendi ÖZEL reponda yedeklemek istersen bu bloğu sil.
-00-Gelen/*
-10-Ben/*
+00-Inbox/*
+10-Me/*
 20-Stack/*
-30-Projeler/*
-40-Desenler/*
+30-Projects/*
+40-Patterns/*
 50-Playbook/*
-60-Dersler/*
-90-Arsiv/*
-Oturum/*
+60-Lessons/*
+90-Archive/*
+Session/*
 !*/README.md
 
 # ── Araçlar ───────────────────────────────────────────────────

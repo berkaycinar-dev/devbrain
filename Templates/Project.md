@@ -37,4 +37,4 @@ etiketler: []
 <bu projeye özel kurallar>
 
 ## Tekrar kullanılabilir desenler
-- [[40-Desenler/...]]
+- [[40-Patterns/...]]

@@ -12,8 +12,8 @@ Everyone starts from the same template, but it grows into a different brain for 
 
 ```mermaid
 flowchart LR
-    A["Your GitHub repos"] -->|"kurulum / proje-analiz"| B["Profile · Stack · Patterns · Playbook"]
-    B -->|"yeni-proje"| C["New project, your way"]
+    A["Your GitHub repos"] -->|"setup / project-analysis"| B["Profile · Stack · Patterns · Playbook"]
+    B -->|"new-project"| C["New project, your way"]
     C -->|"decisions, corrections"| B
 ```
 
@@ -42,28 +42,28 @@ Setup starts on your first message (or say `beynimi kur`, "set up my brain"):
 
 To include private repos, run `gh auth login` or set `GITHUB_TOKEN` first. Local folder paths work too.
 
-The folder names and instructions are in Turkish, but the assistant replies in your language.
+File and folder names are in English; the instructions inside are in Turkish, and the assistant replies in your language.
 
 ## Manage your projects from the brain
 
 The brain folder is your control center: you open Claude here, while the code lives in each project's own folder, next to the brain, not inside it.
 
 1. **Start:** "create a new folder called `todo-app` on my desktop for …" → a proposal in your stack, then folder + `git init` + scaffold after you approve.
-2. **Link:** the project is recorded in `30-Projeler/<slug>/Proje.md` with its `yol:` (path) and the folder is added to Claude's allowed directories (`.claude/settings.local.json`, git-ignored).
-3. **Work:** say "do X in anchorly"; the path is read from `Proje.md` and the project's rules and decisions are applied. Code goes to the project folder; decisions and lessons go to the brain.
+2. **Link:** the project is recorded in `30-Projects/<slug>/Project.md` with its `yol:` (path) and the folder is added to Claude's allowed directories (`.claude/settings.local.json`, git-ignored).
+3. **Work:** say "do X in anchorly"; the path is read from `Project.md` and the project's rules and decisions are applied. Code goes to the project folder; decisions and lessons go to the brain.
 4. **Track:** every session starts with each active project's folder, branch, last commit and uncommitted changes.
 
 ```sh
-node scripts/proje.mjs bagla <slug> <absolute-path>   # link an existing project
-node scripts/proje.mjs ayir <slug>                    # remove access
-node scripts/proje.mjs durum                          # summary of active projects
+node scripts/project.mjs bagla <slug> <absolute-path>   # link an existing project
+node scripts/project.mjs ayir <slug>                    # remove access
+node scripts/project.mjs durum                          # summary of active projects
 ```
 
 ### Use it from any project folder (optional)
 
 ```sh
-node scripts/global-kur.mjs          # install or update
-node scripts/global-kur.mjs --kaldir # remove
+node scripts/global-install.mjs          # install or update
+node scripts/global-install.mjs --kaldir # remove
 ```
 
 This copies the skills to `~/.claude/skills/` and adds a short marked block to `~/.claude/CLAUDE.md`. It touches nothing else.
@@ -71,7 +71,7 @@ This copies the skills to `~/.claude/skills/` and adds a short marked block to `
 ## Privacy
 
 - Everything lives in local Markdown files. No server, database or API key.
-- Your personal folders (`10-Ben/`, `30-Projeler/` …) are **git-ignored by default**, so pushing a fork never publishes your profile. Remove that block from `.gitignore` if you want to back up your brain in your own private repo.
+- Your personal folders (`10-Me/`, `30-Projects/` …) are **git-ignored by default**, so pushing a fork never publishes your profile. Remove that block from `.gitignore` if you want to back up your brain in your own private repo.
 - Repos are cloned to your OS temp folder and deleted after analysis; nothing in them is executed. Project code is not copied into the brain; `.env` files and secrets are never read or written.
 - Whatever the assistant reads is sent to your AI provider. "Local" describes where the files live, not where the model runs.
 

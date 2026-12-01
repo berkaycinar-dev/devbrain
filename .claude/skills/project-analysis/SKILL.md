@@ -1,12 +1,12 @@
 ---
-name: proje-analiz
+name: project-analysis
 description: Bir GitHub reposunu ya da yerel proje klasörünü inceleyip ikinci beyne işler; stack, mimari, kararlar, çalışma tarzı ve zevk sinyallerini çıkarır, Profil/Stack/Desen dosyalarını kanıtla günceller. Tetik - "şu repoyu analiz et <link>", "şu projeyi analiz et", "projeyi beyne ekle".
 ---
 
 # Proje analizi
 
 <!-- VAULT_ROOT -->
-Vault kökü: bu dosyanın üç üst klasörü (`.claude/skills/proje-analiz/SKILL.md`). Analiz edilen proje vault dışındadır; ona yazma, sadece oku.
+Vault kökü: bu dosyanın üç üst klasörü (`.claude/skills/project-analysis/SKILL.md`). Analiz edilen proje vault dışındadır; ona yazma, sadece oku.
 
 Amaç: projeden **kullanıcının nasıl düşündüğünü** çıkarmak. Sadece "hangi teknoloji" değil, "neden ve nasıl".
 
@@ -39,16 +39,16 @@ Amaç: projeden **kullanıcının nasıl düşündüğünü** çıkarmak. Sadece
 
 ## 3. Yaz
 
-1. `30-Projeler/<slug>/Proje.md` — `Sablonlar/Proje.md` biçiminde. Kısa tut (ideal < 120 satır).
-2. `30-Projeler/_Index.md` — tek satır: `- [[<slug>/Proje|<Ad>]] — tür · stack özeti · durum · tarih`
+1. `30-Projects/<slug>/Project.md` — `Templates/Project.md` biçiminde. Kısa tut (ideal < 120 satır).
+2. `30-Projects/_Index.md` — tek satır: `- [[<slug>/Project|<Ad>]] — tür · stack özeti · durum · tarih`
 3. `20-Stack/*.md` — ilgili teknolojinin satırına kanıt ekle; yeni teknoloji ise satır aç. 2+ projede görülen = **varsayılan**.
-4. `10-Ben/Calisma-Tarzi.md` ve `10-Ben/Zevk.md` — yeni, kanıtlı sinyal varsa ekle; aynısı varsa sadece kanıt listesine projeyi ekle.
-5. `40-Desenler/` — 2+ projede tekrarlanan ya da açıkça bilinçli bir çözüm varsa desen notu aç (`Sablonlar/Desen.md`), `40-Desenler/_Index.md`'ye ekle.
-6. `60-Dersler/Dersler.md` — commit geçmişinden ya da dokümandan net bir ders çıktıysa.
+4. `10-Me/Workflow.md` ve `10-Me/Taste.md` — yeni, kanıtlı sinyal varsa ekle; aynısı varsa sadece kanıt listesine projeyi ekle.
+5. `40-Patterns/` — 2+ projede tekrarlanan ya da açıkça bilinçli bir çözüm varsa desen notu aç (`Templates/Pattern.md`), `40-Patterns/_Index.md`'ye ekle.
+6. `60-Lessons/Lessons.md` — commit geçmişinden ya da dokümandan net bir ders çıktıysa.
 
 ## Kurallar
 
 - Kod kopyalama; en fazla 10-15 satırlık açıklayıcı snippet.
 - Gizli değer yazma.
 - `(gözlem)` / `(çıkarım?)` işaretini kullan. Çıkarımları sonda kullanıcıya **soru** olarak sun: "X'i şu yüzden mi seçtin?" Cevabı `(beyan)` olarak işle.
-- Çok projeli analizde önce hepsinin Proje.md'sini yaz, sonra Profil/Stack sentezini bir kez yap.
+- Çok projeli analizde önce hepsinin Project.md'sini yaz, sonra Profil/Stack sentezini bir kez yap.
