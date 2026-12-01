@@ -4,7 +4,7 @@
 
 **Teach your AI how you build.** Yapay zekâ asistanın seni geçmiş projelerinden tanısın.
 
-Claude Code için Markdown tabanlı bir proje hafızası. Bilgisayarındaki projeleri inceler; hangi stack'i neden seçtiğini, nasıl commit attığını, nasıl test ettiğini, arayüzde neyi sevdiğini kanıtlarıyla çıkarır. Sonra yeni bir projeye başladığında bunları varsayılan olarak önerir. Sen düzelttikçe öğrenir.
+Claude Code için Markdown tabanlı bir proje hafızası. GitHub linkini verirsin, repolarını inceler; hangi stack'i neden seçtiğini, nasıl commit attığını, nasıl test ettiğini, arayüzde neyi sevdiğini kanıtlarıyla çıkarır. Sonra yeni bir projeye başladığında bunları varsayılan olarak önerir. Sen düzelttikçe öğrenir.
 
 Herkes için aynı şablonla başlar ama her kullanıcıda farklı bir beyne dönüşür. İçinde hazır bir kişilik ya da stack tercihi yok; hepsi senin projelerinden gelir.
 
@@ -12,12 +12,12 @@ Herkes için aynı şablonla başlar ama her kullanıcıda farklı bir beyne dö
 
 ```mermaid
 flowchart LR
-    A["Geçmiş projelerin"] -->|"kurulum / proje-analiz"| B["Profil · Stack · Desenler · Playbook"]
+    A["GitHub repoların"] -->|"kurulum / proje-analiz"| B["Profil · Stack · Desenler · Playbook"]
     B -->|"yeni-proje"| C["Senin tarzında yeni proje"]
     C -->|"kararlar, düzeltmeler"| B
 ```
 
-1. **Tanır:** Projelerini bulur, okur ve git geçmişine bakar. Ekip projelerinde sadece senin commit'lerini sayar.
+1. **Tanır:** 2-3 soruyla seni tanır, GitHub linkini ister, repolarını okur ve git geçmişine bakar. Ekip projelerinde sadece senin commit'lerini sayar.
 2. **Kanıtlar:** Her çıkarım bir projeye bağlanır: `(kanıt: [[proje-a]], [[proje-b]])`. 2+ projede tekrar eden seçim "varsayılan" olur. Emin olmadığı şeyleri sana soru olarak sorar.
 3. **Uygular:** "Yeni proje başlatalım" dediğinde senin stack'ini, klasör yapını ve adım sıranı önerir.
 4. **Öğrenir:** "Bunu böyle yapma" dediğinde kural olarak kaydeder. Varsayılandan saparsan nedenini sorar ve profili günceller.
@@ -32,13 +32,15 @@ cd devbrain
 claude
 ```
 
-İlk oturumda sistem profilinin boş olduğunu görür ve kurulumu önerir. Ya da kendin söyle:
+İlk mesajında kurulum kendiliğinden başlar (istersen "beynimi kur" de):
 
-```text
-beynimi kur
-```
+1. **2-3 soru:** nasıl hitap edileceği, ne yaptığın, neye doğru ilerlediğin
+2. **GitHub linkin:** ör. `https://github.com/kullanici`
+3. **Repo seçimi:** fork olmayan, son dönemde aktif, en dolu repoları önerir; sen eklersin ya da çıkarırsın
+4. **Analiz:** repolar geçici bir klasöre klonlanır, incelenir, sonra silinir. Hiçbir script çalıştırılmaz
+5. **Doğrulama:** "senin hakkında şunları çıkardım" özeti ve emin olmadığı birkaç soru
 
-Kurulum sana birkaç kısa soru sorar, projelerini bulur, hangilerinin analiz edileceğini sana seçtirir ve profilini oluşturur.
+Özel repoların da girmesini istersen önce `gh auth login` yap ya da `GITHUB_TOKEN` ayarla. GitHub kullanmıyorsan yerel klasör yollarını da verebilirsin.
 
 ### Başka proje klasörlerinde kullanmak (isteğe bağlı)
 
@@ -56,7 +58,7 @@ Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md
 | Ne istiyorsun | Söyle |
 |---|---|
 | İlk kurulum | "beynimi kur" |
-| Bir projeyi eklemek | "~/projeler/x projesini analiz et" |
+| Bir repo eklemek | "şu repoyu analiz et: https://github.com/kullanici/repo" |
 | Yeni proje | "yeni proje başlatalım: …" |
 | Hatırlamak | "auth'u daha önce nasıl yapmıştık?" |
 | Kural eklemek | "bundan sonra CSS framework'ü önerme" |
@@ -72,6 +74,7 @@ CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
   skills/                 kurulum · proje-analiz · beyin · yeni-proje
 scripts/
   init.mjs                başlangıç dosyaları (var olana dokunmaz)
+  github.mjs              repo listeleme, geçici klonlama, temizlik
   global-kur.mjs          isteğe bağlı global köprü
 Sablonlar/                Proje, Desen şablonları
 00-Gelen/                 ham fikirler
@@ -89,7 +92,7 @@ Oturum/                   son oturum kartları, açık konular
 
 - Her şey yerel Markdown dosyalarında durur. Ayrı bir sunucu, veritabanı ya da API anahtarı yok.
 - Kişisel klasörler (`10-Ben/`, `30-Projeler/` …) **`.gitignore` ile varsayılan olarak paylaşım dışıdır.** Bu repoyu fork'layıp push'lasan bile profilin gitmez. Beynini kendi özel reponda yedeklemek istersen `.gitignore`'daki ilgili bloğu sil.
-- Analiz sırasında proje kodu kopyalanmaz; `.env` ve gizli değerler okunmaz, yazılmaz.
+- Repolar işletim sisteminin geçici klasörüne klonlanır ve analizden sonra silinir; içlerindeki hiçbir script çalıştırılmaz. Proje kodu beyne kopyalanmaz; `.env` ve gizli değerler okunmaz, yazılmaz.
 - Ajanın okuduğu içerik kullandığın AI sağlayıcısına gider. "Yerel" sözü dosyaların yeri için geçerli, modelin çalıştığı yer için değil.
 
 ## Katkı

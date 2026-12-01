@@ -1,6 +1,6 @@
 ---
 proje: <slug>
-yol: <klasör yolu>
+kaynak: <github.com/sahip/repo ya da yerel klasör yolu>
 durum: aktif | tamamlandi | birakildi | ogrenme
 tur: web-app | api | extension | otomasyon | site | masaustu | diger
 tarih: <ilk commit> → <son commit>

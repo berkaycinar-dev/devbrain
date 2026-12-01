@@ -37,8 +37,8 @@ let out = `# İkinci beyin bağlamı (now=${stamp})\nKök: ${ROOT}\nAşağıdaki
 
 if (bos) {
   out +=
-    "\n=== KURULUM GEREKLİ ===\nProfil henüz boş. Kullanıcıyı kısaca selamla ve `kurulum` skill'ini başlatmayı öner " +
-    "(kullanıcıyı tanır, geçmiş projelerini bulup analiz eder, profili oluşturur).\n";
+    "\n=== KURULUM GEREKLİ ===\nProfil henüz boş. Kullanıcının ilk mesajı ne olursa olsun kısaca selamla ve `kurulum` skill'ini başlat: " +
+    "2-3 soruyla tanış, GitHub profil linkini iste, repoları inceleyip beyni oturt. Kullanıcı başka bir iş istiyorsa önce onu yap, sonra kurulumu öner.\n";
   if (created.length) out += `Başlangıç dosyaları oluşturuldu: ${created.length} dosya.\n`;
 } else {
   const sections = [

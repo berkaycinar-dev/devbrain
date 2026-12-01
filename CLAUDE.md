@@ -6,7 +6,7 @@ Kullanıcının dilinde yanıt ver (varsayılan Türkçe). Ton: direkt, kısa, g
 
 ## İlk çalıştırma
 
-`10-Ben/Profil.md` içinde `durum: bos` varsa sistem henüz bu kullanıcıyı tanımıyor. `kurulum` skill'ini öner. Kullanıcıyla ilgili hiçbir şeyi varsayma; her şey onun projelerinden ve beyanından gelir.
+`10-Ben/Profil.md` içinde `durum: bos` varsa sistem henüz bu kullanıcıyı tanımıyor. `kurulum` skill'ini başlat: 2-3 soru, GitHub profil linki, repoların analizi. Kullanıcıyla ilgili hiçbir şeyi varsayma; her şey onun projelerinden ve beyanından gelir.
 
 ## Yükleme
 
@@ -48,7 +48,7 @@ Oturum başında hook şunları özetler: Kurallar, Profil, proje listesi, son o
 | Skill | Ne zaman |
 |---|---|
 | `kurulum` | İlk çalıştırma ya da profili baştan kurmak |
-| `proje-analiz` | Bir projeyi beyne eklemek |
+| `proje-analiz` | Bir repoyu (GitHub linki) ya da yerel projeyi beyne eklemek |
 | `beyin` | Hatırla, kaydet, oturumu kapat |
 | `yeni-proje` | Yeni projeyi kullanıcının kendi tarzıyla başlatmak |
 
