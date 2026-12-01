@@ -27,6 +27,16 @@ Oturum başında hook şunları özetler: Kurallar, Profil, proje listesi, son o
 | Oturum devri | `Oturum/` |
 | Şablonlar | `Sablonlar/` |
 
+## Proje yönetimi (kontrol merkezi)
+
+Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza burada.
+
+- **Başlatma:** "şurada yeni bir klasör kur" → `yeni-proje` skill'i: klasör + `Proje.md` (`yol:`) + `node scripts/proje.mjs bagla <slug> <yol>`.
+- **Çalışma:** Kullanıcı bir projeden bahsedince (`anchorly'de şunu yap`) yolu `30-Projeler/<slug>/Proje.md` → `yol:`'dan al, tahmin etme. Önce o `Proje.md`'nin Kurallar ve Kararlar bölümünü oku. Dosya işlemlerinde mutlak yol, git'te `git -C <yol>` kullan. Projede `CLAUDE.md` varsa oku.
+- **Erişim:** Oturum başı özetinde "erişim yok" görünen proje için `node scripts/proje.mjs bagla <slug> <yol>` çalıştır. Proje bitince ya da bırakılınca `ayir`.
+- **Sınır:** Proje koduna dokunulan iş proje klasöründe kalır. Buraya yalnızca karar, kural, ders, desen ve oturum kartı yazılır. Commit ve push yalnızca kullanıcı isteyince.
+- **Birden çok proje:** Hangi projede çalışıldığı belirsizse sor. Oturum kartında proje slug'ı yazılır.
+
 ## Kanıt kuralı
 
 - `10-Ben/` ve `20-Stack/` içindeki her iddia bir projeye ya da beyana bağlanır: `(kanıt: [[proje-a]], [[proje-b]])`.
@@ -50,7 +60,7 @@ Oturum başında hook şunları özetler: Kurallar, Profil, proje listesi, son o
 | `kurulum` | İlk çalıştırma ya da profili baştan kurmak |
 | `proje-analiz` | Bir repoyu (GitHub linki) ya da yerel projeyi beyne eklemek |
 | `beyin` | Hatırla, kaydet, oturumu kapat |
-| `yeni-proje` | Yeni projeyi kullanıcının kendi tarzıyla başlatmak |
+| `yeni-proje` | "Şurada yeni bir klasör kur": projeyi kullanıcının tarzıyla başlatıp beyne bağlamak |
 
 ## Sınırlar
 

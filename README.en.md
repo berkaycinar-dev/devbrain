@@ -44,6 +44,21 @@ To include private repos, run `gh auth login` or set `GITHUB_TOKEN` first. Local
 
 The folder names and instructions are in Turkish, but the assistant replies in your language.
 
+## Manage your projects from the brain
+
+The brain folder is your control center: you open Claude here, while the code lives in each project's own folder, next to the brain, not inside it.
+
+1. **Start:** "create a new folder called `todo-app` on my desktop for …" → a proposal in your stack, then folder + `git init` + scaffold after you approve.
+2. **Link:** the project is recorded in `30-Projeler/<slug>/Proje.md` with its `yol:` (path) and the folder is added to Claude's allowed directories (`.claude/settings.local.json`, git-ignored).
+3. **Work:** say "do X in anchorly"; the path is read from `Proje.md` and the project's rules and decisions are applied. Code goes to the project folder; decisions and lessons go to the brain.
+4. **Track:** every session starts with each active project's folder, branch, last commit and uncommitted changes.
+
+```sh
+node scripts/proje.mjs bagla <slug> <absolute-path>   # link an existing project
+node scripts/proje.mjs ayir <slug>                    # remove access
+node scripts/proje.mjs durum                          # summary of active projects
+```
+
 ### Use it from any project folder (optional)
 
 ```sh

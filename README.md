@@ -42,6 +42,21 @@ claude
 
 Özel repoların da girmesini istersen önce `gh auth login` yap ya da `GITHUB_TOKEN` ayarla. GitHub kullanmıyorsan yerel klasör yollarını da verebilirsin.
 
+## Projeleri beyinden yönetmek
+
+Beyin klasörü kontrol merkezidir: Claude'u burada açarsın, kod ise projenin kendi klasöründe (beynin yanında, dışında) yaşar.
+
+1. **Başlat:** "Masaüstünde `todo-app` diye yeni bir klasör kur, şöyle bir proje …" → senin stack'inle öneri, onaydan sonra klasör + `git init` + iskelet.
+2. **Bağla:** proje `30-Projeler/<slug>/Proje.md` dosyasına `yol:` ile kaydedilir ve klasör Claude'un erişim listesine eklenir (`.claude/settings.local.json`, git dışı).
+3. **Yönet:** "anchorly'de şunu yap" dediğinde yol `Proje.md`'den okunur, projenin kural ve kararları uygulanır. Kod proje klasörüne, karar ve dersler beyne yazılır.
+4. **Takip:** her oturum başında aktif projelerin klasörü, branch'i, son commit'i ve commit'lenmemiş değişiklikleri özetlenir.
+
+```sh
+node scripts/proje.mjs bagla <slug> <mutlak-yol>   # mevcut bir projeyi bağla
+node scripts/proje.mjs ayir <slug>                 # erişimi kaldır
+node scripts/proje.mjs durum                       # aktif projelerin özeti
+```
+
 ### Başka proje klasörlerinde kullanmak (isteğe bağlı)
 
 Asıl iş proje klasörlerinde yapıldığı için beyni her yerden erişilebilir yapabilirsin:
@@ -59,7 +74,8 @@ Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md
 |---|---|
 | İlk kurulum | "beynimi kur" |
 | Bir repo eklemek | "şu repoyu analiz et: https://github.com/kullanici/repo" |
-| Yeni proje | "yeni proje başlatalım: …" |
+| Yeni proje | "masaüstünde `x` diye yeni bir klasör kur: …" |
+| Projede çalışmak | "anchorly'de şunu yap: …" |
 | Hatırlamak | "auth'u daha önce nasıl yapmıştık?" |
 | Kural eklemek | "bundan sonra CSS framework'ü önerme" |
 | Oturumu kapatmak | "oturumu kapat" |
@@ -75,6 +91,7 @@ CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
 scripts/
   init.mjs                başlangıç dosyaları (var olana dokunmaz)
   github.mjs              repo listeleme, geçici klonlama, temizlik
+  proje.mjs               proje klasörü bağlama, erişim, durum özeti
   global-kur.mjs          isteğe bağlı global köprü
 Sablonlar/                Proje, Desen şablonları
 00-Gelen/                 ham fikirler

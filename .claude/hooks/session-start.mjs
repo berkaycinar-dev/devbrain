@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, ensureStarter } from "../../scripts/init.mjs";
+import { durum } from "../../scripts/proje.mjs";
 
 let created = [];
 try {
@@ -26,6 +27,17 @@ function lastCard() {
   return parts.length ? "## " + parts[0].trim().slice(0, 1500) : null;
 }
 
+function aktifKlasorler() {
+  try {
+    const satirlar = durum().flatMap((p) =>
+      p.yollar.map((y) => `- ${p.slug}${y.bagli ? "" : " (erişim yok: node scripts/proje.mjs bagla)"} · ${y.yol} · ${y.ozet}`)
+    );
+    return satirlar.length ? satirlar.join("\n") : null;
+  } catch {
+    return null;
+  }
+}
+
 const profil = read("10-Ben/Profil.md", 2000) || "";
 const bos = /^durum:\s*bos/m.test(profil);
 
@@ -45,6 +57,7 @@ if (bos) {
     ["Kurallar", read("10-Ben/Kurallar.md", 2500)],
     ["Profil", profil],
     ["Projeler", read("30-Projeler/_Index.md", 2500)],
+    ["Aktif proje klasörleri", aktifKlasorler()],
     ["Son oturum", lastCard()],
     ["Açık konular", read("Oturum/Acik-Konular.md", 1500)],
   ];
