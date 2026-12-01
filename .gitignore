@@ -1,0 +1,25 @@
+# ── Kişisel içerik ────────────────────────────────────────────
+# Bu klasörler SENİN beynin. Varsayılan olarak paylaşılmaz; sadece
+# her klasördeki README.md repoda kalır.
+# Beynini kendi ÖZEL reponda yedeklemek istersen bu bloğu sil.
+00-Gelen/*
+10-Ben/*
+20-Stack/*
+30-Projeler/*
+40-Desenler/*
+50-Playbook/*
+60-Dersler/*
+90-Arsiv/*
+Oturum/*
+!*/README.md
+
+# ── Araçlar ───────────────────────────────────────────────────
+.obsidian/
+.claude/settings.local.json
+.trash/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
