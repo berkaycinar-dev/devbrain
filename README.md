@@ -68,6 +68,21 @@ node scripts/global-install.mjs --kaldir # kaldır
 
 Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md` dosyasına işaretli kısa bir blok ekler. Başka hiçbir dosyaya dokunmaz.
 
+## Çalışma düzeni: arka plan ajanları
+
+Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir. Ana oturum sohbet ve koordinasyon için boş kalır: işler sürerken konuşmaya devam edersin, durum yalnızca sorduğunda, karar gerektiğinde ya da iş bittiğinde tek satırla gelir. Ajan raporu gelince sonuç doğrulanıp kısaca aktarılır. Kısa sorular ve hafıza dosyaları ana oturumda kalır. Bu düzen herkes için varsayılandır.
+
+## Acil durum: limit dolarsa
+
+Kullanım limiti dolar ya da oturum kesilirse yarım iş kaybolmaz.
+
+1. **Checkpoint:** çok adımlı bir iş ya da arka plan ajanı başlarken `Session/Checkpoint.md`'ye tek satır yazılır (proje, iş, kalınan yer, sonraki adım); iş bitince silinir.
+2. **%98 uyarısı:** statusline limit yüzdesini kaydeder; %98'e gelince ajana "ACİL" bağlamı verilir ve önce checkpoint güncellenir.
+3. **Limit işareti:** tur limite takılıp kesilirse `StopFailure` hook'u işaret bırakır.
+4. **Devam:** sonraki oturum başında yarım kalan işler "YARIM KALAN İŞ" olarak en üstte gösterilir.
+
+Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anahtarıyla kullanımda %98 uyarısı çalışmaz; checkpoint ve limit işareti yine çalışır.
+
 ## Kullanım
 
 | Ne istiyorsun | Söyle |
@@ -85,8 +100,10 @@ Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md
 ```
 CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
 .claude/
-  settings.json           SessionStart hook kaydı
-  hooks/session-start.mjs eksik dosyaları oluşturur, kısa bağlam verir
+  settings.json           hook ve statusline kaydı
+  hooks/session-start.mjs eksik dosyaları oluşturur, kısa bağlam verir (yarım kalan iş en üstte)
+  hooks/statusline.mjs    kullanım limiti yüzdesini kaydeder; %98'de prompt-count.mjs acil uyarı verir
+  hooks/limit-hit.mjs     tur limite takılıp kesilirse işaret bırakır
   skills/                 setup · project-analysis · brain · new-project
 scripts/
   init.mjs                başlangıç dosyaları (var olana dokunmaz)
@@ -102,7 +119,7 @@ Templates/                Proje, Desen şablonları
 50-Playbook/              adım adım geliştirme akışın
 60-Lessons/               hatalar ve öğrenilenler
 90-Archive/                 biten işler, eski oturumlar
-Session/                   son oturum kartları, açık konular
+Session/                   son oturum kartları, açık konular, süren işler (Checkpoint)
 ```
 
 ## Gizlilik

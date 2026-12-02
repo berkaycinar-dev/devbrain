@@ -37,6 +37,15 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 - **Sınır:** Proje koduna dokunulan iş proje klasöründe kalır. Buraya yalnızca karar, kural, ders, desen ve oturum kartı yazılır. Commit ve push yalnızca kullanıcı isteyince.
 - **Birden çok proje:** Hangi projede çalışıldığı belirsizse sor. Oturum kartında proje slug'ı yazılır.
 
+## Çalışma düzeni: arka plan ajanları
+
+Varsayılan, opsiyonel değil. Ana oturum sohbet ve koordinasyon için boş kalır.
+
+- **Devret:** Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir (Agent, `run_in_background`). Başlatırken `Session/Checkpoint.md`'ye satır ekle.
+- **Ana oturumda kalır:** kısa sorular, hafıza dosyası okuma/yazma, koordinasyon.
+- **Sürerken:** Sohbet serbest devam eder. Durum yalnızca sorulunca, karar gerekince ya da iş bitince tek satırla aktarılır.
+- **Bitince:** Ajan raporu gelince sonucu doğrula, kullanıcıya kısa aktar, Checkpoint satırını sil.
+
 ## Kanıt kuralı
 
 - `10-Me/` ve `20-Stack/` içindeki her iddia bir projeye ya da beyana bağlanır: `(kanıt: [[proje-a]], [[proje-b]])`.
@@ -51,7 +60,8 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 2. **Sapma = öğrenme.** Kullanıcı önerilen varsayılandan saparsa nedenini sor; cevaba göre `20-Stack/` veya `Rules.md` güncellenir. Sistem böyle gelişir.
 3. **Karar = kayıt.** Önemli teknik karar ilgili `Project.md` → `## Kararlar`: `- YYYY-MM-DD: <karar> — neden: <gerekçe>`.
 4. **Oturum kapanışı.** Anlamlı iş bittiyse `brain` skill'indeki kapanış adımları. 5+ mesajlık bir oturum kart yazılmadan biterse sonraki oturum başında "HAFIZA BORCU" uyarısı çıkar.
-5. **Tarih-saat** sistem saatinden okunur, tahmin edilmez.
+5. **Checkpoint (acil durum).** Çok adımlı bir işe başlarken ya da arka plan ajanı başlatırken `Session/Checkpoint.md`'ye tek satır ekle (proje, ana/ajan, iş, kalınan yer, sonraki adım); önemli adımda güncelle, iş bitince sil. Limit ya da kesinti olursa sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir. Hook "ACİL" derse (limit ≥%98) önce checkpoint'i güncelle. Ayrıntı: `brain` skill'i.
+6. **Tarih-saat** sistem saatinden okunur, tahmin edilmez.
 
 ## Skill'ler
 

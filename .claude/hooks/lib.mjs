@@ -91,3 +91,78 @@ export function sweepStale(days = 7) {
     if (name.startsWith("session-") && mtime(f) < limit) rmSync(f, { force: true });
   }
 }
+
+// ── Acil durum protokolü ─────────────────────────────────────
+// Checkpoint: o an süren işlerin listesi. Claude yazar, SessionStart en üstte gösterir.
+export const CHECKPOINT = join(ROOT, "Session", "Checkpoint.md");
+// Kullanım limiti bu yüzdeye ulaşınca UserPromptSubmit acil uyarı enjekte eder.
+export const LIMIT_PCT = 98;
+const USAGE = join(STATE, "usage.json");
+const LIMIT_HIT = join(STATE, "limit-hit.json");
+
+// Checkpoint'teki iş satırları ("- " ile başlayan, yorum dışı). Boşsa [].
+export function checkpointItems() {
+  try {
+    return readFileSync(CHECKPOINT, "utf8")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .split("\n")
+      .map((l) => l.trimEnd())
+      .filter((l) => /^\s*- \S/.test(l));
+  } catch {
+    return [];
+  }
+}
+
+function readJson(f) {
+  try {
+    return JSON.parse(readFileSync(f, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(f, data) {
+  mkdirSync(STATE, { recursive: true });
+  writeFileSync(f, JSON.stringify(data), "utf8");
+}
+
+// Statusline girdisindeki rate_limits penceresini sadeleştirir.
+function windowOf(w) {
+  const pct = Number(w?.used_percentage);
+  if (!Number.isFinite(pct)) return null;
+  const resets = Number(w?.resets_at);
+  return { pct, resets: Number.isFinite(resets) ? resets : null };
+}
+
+export function writeUsage(rateLimits) {
+  const windows = {};
+  for (const k of ["five_hour", "seven_day", "spend_limit"]) {
+    const w = windowOf(rateLimits?.[k]);
+    if (w) windows[k] = w;
+  }
+  if (Object.keys(windows).length) writeJson(USAGE, { at: Date.now(), windows });
+}
+
+// Süresi dolmamış pencereler arasında en yüksek kullanım. Veri yoksa null.
+export function peakUsage() {
+  const u = readJson(USAGE);
+  if (!u?.windows) return null;
+  const now = Date.now() / 1000;
+  let peak = null;
+  for (const [name, w] of Object.entries(u.windows)) {
+    if (w.resets && w.resets <= now) continue;
+    if (!peak || w.pct > peak.pct) peak = { name, pct: w.pct, resets: w.resets };
+  }
+  return peak;
+}
+
+export function markLimitHit(error) {
+  writeJson(LIMIT_HIT, { at: Date.now(), error: String(error || "rate_limit") });
+}
+
+// Önceki oturumun limite takılarak kesildiği işaretini okur ve siler.
+export function takeLimitHit() {
+  const v = readJson(LIMIT_HIT);
+  rmSync(LIMIT_HIT, { force: true });
+  return v;
+}

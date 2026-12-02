@@ -27,6 +27,17 @@ Vault kökü: bu dosyanın üç üst klasörü (`.claude/skills/brain/SKILL.md`)
 
 Eklemeden önce benzerine bak: varsa birleştir, çelişiyorsa tarihiyle güncelle.
 
+## Checkpoint (acil durum)
+
+`Session/Checkpoint.md` o an süren işlerin listesi; limit dolar ya da oturum kesilirse sonraki oturum başında "YARIM KALAN İŞ" olarak gösterilir. `<!-- İŞLER -->` altına iş başına tek satır:
+```
+- YYYY-MM-DD HH:MM · <proje> · <ana|ajan:ad> · <iş> — kalınan: <nerede> — sonraki: <adım>
+```
+- Çok adımlı bir işe başlarken ve her arka plan ajanı başlatırken satır ekle (ajana verilen görevi bir cümleyle yaz). Tek mesajlık işler için yazma. Proje görevleri zaten arka plan ajanına verilir: `CLAUDE.md` → "Çalışma düzeni".
+- Önemli bir adım bitince "kalınan" ve "sonraki"yi güncelle; ajan sonucu gelince ya da iş bitince satırı sil.
+- Hook "ACİL" bağlamı enjekte ederse (kullanım limiti ≥%98) başka bir şeye geçmeden tüm satırları güncelle; uzun yeni iş başlatma.
+- Kart yazarken (aşağıda) biten satırları sil; yarım kalanlar listede kalır ve kartın "Açık kalan"ında da anılır.
+
 ## Oturumu kapat
 
 Anlamlı iş bittiğinde (her mesajda değil):
@@ -41,5 +52,6 @@ Anlamlı iş bittiğinde (her mesajda değil):
    ```
    Kart en fazla 4 madde ve ~1000 karakter; hook fazlasını keser. Aynı oturumda tekrar güncellenirse yeni kart açma ve alta satır ekleme: kartı baştan yaz, "Yapılan"ı oturumun tamamını kapsayan tek özete çevir. Adım adım ayrıntı git geçmişinde ve `Project.md`'de kalır. 5'ten fazla kart varsa en eskileri `90-Archive/Sessions.md` en üstüne taşı.
 2. `Session/Open-Topics.md`'yi yerinde güncelle. Biçim: `- YYYY-MM-DD · <proje|genel>: <konu> — sonraki: <adım>`; dokunduğun konunun tarihini bugüne çek. Biteni Kapanan'a tek satırla al.
-3. Oturumda karar, kural ya da ders çıktıysa yukarıdaki tabloya göre yaz.
-4. Proje yeni bir şey öğrettiyse (yeni teknoloji, yeni desen) `20-Stack/` ve `40-Patterns/`'i de güncelle.
+3. `Session/Checkpoint.md`'den biten işleri sil; iş tamamen bittiyse liste boş kalır.
+4. Oturumda karar, kural ya da ders çıktıysa yukarıdaki tabloya göre yaz.
+5. Proje yeni bir şey öğrettiyse (yeni teknoloji, yeni desen) `20-Stack/` ve `40-Patterns/`'i de güncelle.

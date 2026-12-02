@@ -68,12 +68,70 @@ node scripts/global-install.mjs --kaldir # remove
 
 This copies the skills to `~/.claude/skills/` and adds a short marked block to `~/.claude/CLAUDE.md`. It touches nothing else.
 
+## Workflow: background agents
+
+Project tasks (multi-step work such as writing code, setup, testing, analysis) are not done in the main session; each one is handed to a background agent. The main session stays free for conversation and coordination: you keep talking while work runs, and status arrives in a single line only when you ask, when a decision is needed or when the work is done. When an agent reports back, the result is verified and summarized briefly. Quick questions and memory files stay in the main session. This is the default for everyone.
+
+## Emergency: when you hit the limit
+
+If your usage limit runs out or the session is cut off, unfinished work is not lost.
+
+1. **Checkpoint:** when a multi-step task or a background agent starts, one line is written to `Session/Checkpoint.md` (project, task, where it stopped, next step); it is removed when the work is done.
+2. **98% warning:** the statusline records your limit usage; at 98% the agent gets an "ACİL" (urgent) context and updates the checkpoint first.
+3. **Limit marker:** if a turn is cut off by the limit, a `StopFailure` hook leaves a marker.
+4. **Resume:** the next session starts with the unfinished work at the top as "YARIM KALAN İŞ" (unfinished work).
+
+The usage percentage is only provided on claude.ai Pro/Max/Ultra plans. With an API key the 98% warning does not fire; the checkpoint and limit marker still work.
+
+## Usage
+
+| What you want | Say |
+|---|---|
+| First setup | "set up my brain" (`beynimi kur`) |
+| Add a repo | "analyze this repo: https://github.com/username/repo" |
+| New project | "create a new folder called `x` on my desktop: …" |
+| Work on a project | "do this in anchorly: …" |
+| Recall | "how did we do auth before?" |
+| Add a rule | "don't suggest a CSS framework from now on" |
+| Close the session | "close the session" |
+
+## Structure
+
+```
+CLAUDE.md                 the agent's router and memory protocol
+.claude/
+  settings.json           hook and statusline registration
+  hooks/session-start.mjs creates missing files, gives a short context (unfinished work first)
+  hooks/statusline.mjs    records limit usage; at 98% prompt-count.mjs injects an urgent warning
+  hooks/limit-hit.mjs     leaves a marker if a turn is cut off by the limit
+  skills/                 setup · project-analysis · brain · new-project
+scripts/
+  init.mjs                starter files (never touches existing ones)
+  github.mjs              repo listing, temp cloning, cleanup
+  project.mjs             project folder linking, access, status summary
+  global-install.mjs      optional global bridge
+Templates/                Project, Pattern templates
+00-Inbox/                 raw ideas
+10-Me/                    Profile · Workflow · Taste · Rules
+20-Stack/                 Frontend · Backend · Data and Infra · Tools and AI
+30-Projects/<slug>/       a Project.md per project
+40-Patterns/              reusable solutions
+50-Playbook/              your step-by-step dev flow
+60-Lessons/               mistakes and lessons
+90-Archive/               finished work, old sessions
+Session/                  recent session cards, open topics, running work (Checkpoint)
+```
+
 ## Privacy
 
 - Everything lives in local Markdown files. No server, database or API key.
 - Your personal folders (`10-Me/`, `30-Projects/` …) are **git-ignored by default**, so pushing a fork never publishes your profile. Remove that block from `.gitignore` if you want to back up your brain in your own private repo.
 - Repos are cloned to your OS temp folder and deleted after analysis; nothing in them is executed. Project code is not copied into the brain; `.env` files and secrets are never read or written.
 - Whatever the assistant reads is sent to your AI provider. "Local" describes where the files live, not where the model runs.
+
+## Contributing
+
+Issues and PRs are welcome. Especially: adaptations for other AI clients (Codex, Cursor), project markers for new languages and ecosystems, playbook examples.
 
 ## License
 

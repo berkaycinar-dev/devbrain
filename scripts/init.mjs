@@ -127,6 +127,14 @@ En yeni kart en üstte. Son 5 kart kalır, eskiler \`90-Archive/Sessions.md\`'ye
 
 <!-- KARTLAR -->
 `,
+  "Session/Checkpoint.md": `# Checkpoint
+
+Şu an süren işler. Limit dolarsa ya da oturum kesilirse sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir.
+Biçim: \`- YYYY-MM-DD HH:MM · <proje> · <ana|ajan:ad> · <iş> — kalınan: <nerede> — sonraki: <adım>\`
+Görev/ajan başlarken satır ekle, ilerledikçe güncelle, bitince sil. Oturum kartı yazılınca liste boşalır.
+
+<!-- İŞLER -->
+`,
   "Session/Open-Topics.md": `# Açık Konular
 
 Biçim: \`- YYYY-MM-DD · <proje|genel>: <konu> — sonraki: <adım>\`. Tarih, son güncelleme günü. Biten konu Kapanan'a tek satırla.
