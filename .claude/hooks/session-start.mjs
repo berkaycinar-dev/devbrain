@@ -12,19 +12,30 @@ try {
   /* salt okunur ortamda sessizce devam et */
 }
 
+// Bütçeyi aşan metni satır sınırında keser; yarım cümle bırakmaz.
+function clip(t, max, rel) {
+  if (t.length <= max) return t;
+  const cut = t.lastIndexOf("\n", max);
+  return t.slice(0, cut > 0 ? cut : max).trimEnd() + `\n…(kırpıldı, tamamı: ${rel})`;
+}
+
 function read(rel, max) {
   const p = join(ROOT, rel);
   if (!existsSync(p)) return null;
-  let t = readFileSync(p, "utf8").replace(/<!--[\s\S]*?-->/g, "").trim();
-  if (t.length > max) t = t.slice(0, max) + `\n…(kırpıldı, tamamı: ${rel})`;
-  return t;
+  const t = readFileSync(p, "utf8").replace(/<!--[\s\S]*?-->/g, "").trim();
+  return clip(t, max, rel);
 }
 
 function lastCard() {
-  const t = read("Session/Last-Session.md", 20000);
+  const rel = "Session/Last-Session.md";
+  const t = read(rel, 20000);
   if (!t) return null;
   const parts = t.split(/^## /m).slice(1);
-  return parts.length ? "## " + parts[0].trim().slice(0, 1500) : null;
+  if (!parts.length) return null;
+  let out = clip("## " + parts[0].trim(), 1500, rel);
+  // Önceki kartın yalnızca başlığı: hangi projede ne zaman çalışıldığını gösterir.
+  if (parts[1]) out += `\nÖnceki: ${parts[1].split("\n")[0].trim()}`;
+  return out;
 }
 
 function aktifKlasorler() {
@@ -38,7 +49,7 @@ function aktifKlasorler() {
   }
 }
 
-const profil = read("10-Me/Profile.md", 2000) || "";
+const profil = read("10-Me/Profile.md", 3000) || "";
 const bos = /^durum:\s*bos/m.test(profil);
 
 const now = new Date();
