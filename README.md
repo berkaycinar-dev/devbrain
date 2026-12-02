@@ -116,8 +116,6 @@ Session/                   son oturum kartları, açık konular
 
 Issue ve PR'lar açık. Özellikle: başka AI istemcileri (Codex, Cursor) için uyarlama, yeni dil ve ekosistemler için proje işaretleri, playbook örnekleri.
 
-[AvenoxBeyin](https://github.com/avenoxai/avenoxbeyin)'in süreklilik fikirlerinden (devir kartı, kurallar) ilham aldı.
-
 ## Lisans
 
 [MIT](LICENSE)
