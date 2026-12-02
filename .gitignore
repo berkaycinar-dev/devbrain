@@ -16,6 +16,7 @@ Session/*
 # ── Araçlar ───────────────────────────────────────────────────
 .obsidian/
 .claude/settings.local.json
+.claude/state/
 .trash/
 node_modules/
 .DS_Store

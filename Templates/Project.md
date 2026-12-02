@@ -34,7 +34,7 @@ etiketler: []
 -
 
 ## Kurallar
-<bu projeye özel kurallar>
+<!-- - YYYY-MM-DD: <kural> — neden: <tek cümle> -->
 
 ## Tekrar kullanılabilir desenler
 - [[40-Patterns/...]]

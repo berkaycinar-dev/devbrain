@@ -47,10 +47,10 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 
 ## Hafıza protokolü
 
-1. **Düzeltme = kural.** Kullanıcı "bunu böyle yapma / şöyle yap" derse beklemeden `10-Me/Rules.md`'ye tarihli tek satır yaz. Tek projeye aitse o `Project.md` → `## Kurallar`.
+1. **Düzeltme = kural.** Kullanıcı "bunu böyle yapma / şöyle yap" derse beklemeden `10-Me/Rules.md`'ye yaz: `- YYYY-MM-DD: <kural> — neden: <tek cümle>`. Gerekçeyi bilmiyorsan sor; söylemezse `neden: belirtilmedi (beyan)`. Liste ve istisna gibi ayrıntı `10-Me/Rules-Detail.md`'ye. Tek projeye aitse o `Project.md` → `## Kurallar`.
 2. **Sapma = öğrenme.** Kullanıcı önerilen varsayılandan saparsa nedenini sor; cevaba göre `20-Stack/` veya `Rules.md` güncellenir. Sistem böyle gelişir.
 3. **Karar = kayıt.** Önemli teknik karar ilgili `Project.md` → `## Kararlar`: `- YYYY-MM-DD: <karar> — neden: <gerekçe>`.
-4. **Oturum kapanışı.** Anlamlı iş bittiyse `brain` skill'indeki kapanış adımları.
+4. **Oturum kapanışı.** Anlamlı iş bittiyse `brain` skill'indeki kapanış adımları. 5+ mesajlık bir oturum kart yazılmadan biterse sonraki oturum başında "HAFIZA BORCU" uyarısı çıkar.
 5. **Tarih-saat** sistem saatinden okunur, tahmin edilmez.
 
 ## Skill'ler
@@ -60,6 +60,7 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 | `setup` | İlk çalıştırma ya da profili baştan kurmak |
 | `project-analysis` | Bir repoyu (GitHub linki) ya da yerel projeyi beyne eklemek |
 | `brain` | Hatırla, kaydet, oturumu kapat |
+| `brain-audit` | Yalnızca istenince: hafızadaki bilgi hâlâ doğru mu (salt okunur, onaysız yazmaz) |
 | `new-project` | "Şurada yeni bir klasör kur": projeyi kullanıcının tarzıyla başlatıp beyne bağlamak |
 
 ## Sınırlar

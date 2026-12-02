@@ -68,7 +68,7 @@ Neyi beğeniyor, neyi beğenmiyor? Arayüz, kod, ürün.
 `,
   "10-Me/Rules.md": `# Kurallar
 
-Kullanıcının düzeltmeleri ve açık tercihleri. Tarihli, tek satır. Her oturumda yüklenir, kısa tut.
+Kullanıcının düzeltmeleri ve açık tercihleri. Biçim: \`- YYYY-MM-DD: <kural> — neden: <tek cümle>\`. Her oturumda yüklenir, kural en fazla iki satır; ayrıntı \`Rules-Detail.md\`'ye. Tek projeye ait kural o \`Project.md\` → \`## Kurallar\`'a.
 
 ## Genel
 
@@ -77,6 +77,10 @@ Kullanıcının düzeltmeleri ve açık tercihleri. Tarihli, tek satır. Her otu
 ## Arayüz ve tasarım
 
 ## Süreç ve iletişim
+`,
+  "10-Me/Rules-Detail.md": `# Kural ayrıntıları
+
+\`Rules.md\`'deki kısa kuralların ayrıntısı. Her oturumda yüklenmez; ilgili iş başlarken açılır. Başlıklar \`Rules.md\`'deki \`(ayrıntı: Rules-Detail.md#başlık)\` işaretçileriyle eşleşir.
 `,
   "20-Stack/Frontend.md": stack("Frontend", ["Framework", "Build aracı", "Stil", "Routing", "State / veri", "UI bileşenleri", "Test", "Dil (JS/TS)"]),
   "20-Stack/Backend.md": stack("Backend", ["Dil / runtime", "Framework", "Doğrulama", "ORM / sorgu", "Auth", "Loglama", "API dokümanı", "Test"]),
@@ -124,6 +128,8 @@ En yeni kart en üstte. Son 5 kart kalır, eskiler \`90-Archive/Sessions.md\`'ye
 <!-- KARTLAR -->
 `,
   "Session/Open-Topics.md": `# Açık Konular
+
+Biçim: \`- YYYY-MM-DD · <proje|genel>: <konu> — sonraki: <adım>\`. Tarih, son güncelleme günü. Biten konu Kapanan'a tek satırla.
 
 ## Açık
 
