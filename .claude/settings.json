@@ -1,7 +1,8 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/statusline.mjs\""
+    "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/statusline.mjs\"",
+    "refreshInterval": 60
   },
   "hooks": {
     "SessionStart": [
@@ -21,6 +22,18 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prompt-count.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/limit-watch.mjs\"",
             "timeout": 5
           }
         ]

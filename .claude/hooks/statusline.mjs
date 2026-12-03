@@ -1,6 +1,7 @@
-// Statusline: kullanım limiti yüzdesini .claude/state/usage.json'a yazar (UserPromptSubmit
-// %98 uyarısı bunu okur) ve kısa bir durum satırı basar. rate_limits yalnızca claude.ai
-// abonelerinde ve oturumun ilk API yanıtından sonra gelir; yoksa sadece satır basılır.
+// Statusline: kullanım limiti yüzdesini .claude/state/usage.json'a yazar (prompt-count ve
+// limit-watch uyarıları bunu okur; eşik lib.mjs LIMIT_PCT) ve kısa bir durum satırı basar.
+// settings.json refreshInterval ana oturum boştayken (ajanlar çalışırken) de yenilenmesini sağlar.
+// rate_limits yalnızca claude.ai abonelerinde ve oturumun ilk API yanıtından sonra gelir; yoksa sadece satır basılır.
 import { LIMIT_PCT, hookInput, writeUsage } from "./lib.mjs";
 
 let line = "";

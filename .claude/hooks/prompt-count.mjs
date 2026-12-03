@@ -1,6 +1,6 @@
-// UserPromptSubmit hook: oturumdaki mesaj sayısını tutar. Kullanım limiti %98'e ulaştıysa
+// UserPromptSubmit hook: oturumdaki mesaj sayısını tutar. Kullanım limiti LIMIT_PCT'ye (%90) ulaştıysa
 // (statusline'ın yazdığı usage.json'dan) Claude'a checkpoint'i hemen güncellemesini söyler.
-import { LIMIT_PCT, hookInput, peakUsage, readSession, writeSession } from "./lib.mjs";
+import { CHECKPOINT, LIMIT_PCT, WINDOW_NAMES, hookInput, peakUsage, readSession, writeSession } from "./lib.mjs";
 
 try {
   const { session_id } = hookInput();
@@ -14,10 +14,10 @@ try {
 try {
   const peak = peakUsage();
   if (peak && peak.pct >= LIMIT_PCT) {
-    const ad = { five_hour: "5 saatlik", seven_day: "7 günlük", spend_limit: "harcama" }[peak.name] ?? peak.name;
+    const ad = WINDOW_NAMES[peak.name] ?? peak.name;
     const msg =
       `ACİL: ${ad} kullanım limiti %${Math.round(peak.pct)}. Oturum her an kesilebilir. ` +
-      "Kullanıcının isteğine geçmeden ÖNCE `Session/Checkpoint.md`'yi güncelle: ana oturumdaki ve arka plan ajanlarındaki " +
+      `Kullanıcının isteğine geçmeden ÖNCE ${CHECKPOINT} dosyasını güncelle: ana oturumdaki ve arka plan ajanlarındaki ` +
       "her süren iş için proje, ne yapıldığı, nerede kalındığı, sıradaki adım. Sonra işe devam et; uzun yeni iş başlatma.";
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: msg } }));
   }

@@ -19,10 +19,10 @@ export function hookInput() {
   }
 }
 
-function stateFile(sessionId) {
+function stateFile(sessionId, prefix = "session") {
   if (!sessionId) return null;
   const key = createHash("sha256").update(String(sessionId)).digest("hex").slice(0, 16);
-  return join(STATE, `session-${key}.json`);
+  return join(STATE, `${prefix}-${key}.json`);
 }
 
 export function readSession(sessionId) {
@@ -86,17 +86,25 @@ export function writeDebt(text) {
 export function sweepStale(days = 7) {
   if (!existsSync(STATE)) return;
   const limit = Date.now() - days * 864e5;
+  const warnLimit = Date.now() - 864e5;
   for (const name of readdirSync(STATE)) {
     const f = join(STATE, name);
     if (name.startsWith("session-") && mtime(f) < limit) rmSync(f, { force: true });
+    // limit-watch uyarı kayıtları bir günden eskiyse anlamsız.
+    if (name.startsWith("warn-") && mtime(f) < warnLimit) rmSync(f, { force: true });
   }
 }
 
 // ── Acil durum protokolü ─────────────────────────────────────
 // Checkpoint: o an süren işlerin listesi. Claude yazar, SessionStart en üstte gösterir.
 export const CHECKPOINT = join(ROOT, "Session", "Checkpoint.md");
-// Kullanım limiti bu yüzdeye ulaşınca UserPromptSubmit acil uyarı enjekte eder.
-export const LIMIT_PCT = 98;
+// Kullanım limiti bu yüzdeye ulaşınca UserPromptSubmit ve PostToolUse (limit-watch) acil uyarı enjekte eder.
+export const LIMIT_PCT = 90;
+// limit-watch: yüzde bir üst banda geçince susma süresini beklemeden yeniden uyarır.
+export const LIMIT_BANDS = [90, 95, 98];
+// usage.json bu kadar eskiyse sıfırlanma zamanı bilinmeyen pencereler yok sayılır.
+const USAGE_STALE_MS = 15 * 60 * 1000;
+export const WINDOW_NAMES = { five_hour: "5 saatlik", seven_day: "7 günlük", spend_limit: "harcama" };
 const USAGE = join(STATE, "usage.json");
 const LIMIT_HIT = join(STATE, "limit-hit.json");
 
@@ -144,16 +152,30 @@ export function writeUsage(rateLimits) {
 }
 
 // Süresi dolmamış pencereler arasında en yüksek kullanım. Veri yoksa null.
+// resets geçmişse pencere sıfırlanmıştır; veri bayatsa ve resets bilinmiyorsa güvenilmez.
 export function peakUsage() {
   const u = readJson(USAGE);
   if (!u?.windows) return null;
   const now = Date.now() / 1000;
+  const stale = !Number.isFinite(u.at) || Date.now() - u.at > USAGE_STALE_MS;
   let peak = null;
   for (const [name, w] of Object.entries(u.windows)) {
     if (w.resets && w.resets <= now) continue;
+    if (stale && !w.resets) continue;
     if (!peak || w.pct > peak.pct) peak = { name, pct: w.pct, resets: w.resets };
   }
   return peak;
+}
+
+// Ajan ya da oturum başına son limit uyarısı (limit-watch gürültü sınırı).
+export function readWarn(key) {
+  const f = stateFile(key, "warn");
+  return f ? readJson(f) : null;
+}
+
+export function writeWarn(key, data) {
+  const f = stateFile(key, "warn");
+  if (f) writeJson(f, data);
 }
 
 export function markLimitHit(error) {

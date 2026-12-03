@@ -42,6 +42,7 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 Varsayılan, opsiyonel değil. Ana oturum sohbet ve koordinasyon için boş kalır.
 
 - **Devret:** Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir (Agent, `run_in_background`). Başlatırken `Session/Checkpoint.md`'ye satır ekle.
+- **Ajan checkpoint'i:** Ajan prompt'una şunu ekle: "önemli adımda ve ACİL uyarısı gelince `<vault>/Session/Checkpoint.md`'deki kendi satırını güncelle" (`<vault>` = bu klasörün mutlak yolu). Ajana yeni iş ya da geri bildirim iletirken (SendMessage) checkpoint satırını da güncelle.
 - **Ana oturumda kalır:** kısa sorular, hafıza dosyası okuma/yazma, koordinasyon.
 - **Sürerken:** Sohbet serbest devam eder. Durum yalnızca sorulunca, karar gerekince ya da iş bitince tek satırla aktarılır.
 - **Bitince:** Ajan raporu gelince sonucu doğrula, kullanıcıya kısa aktar, Checkpoint satırını sil.
@@ -60,7 +61,7 @@ Varsayılan, opsiyonel değil. Ana oturum sohbet ve koordinasyon için boş kal�
 2. **Sapma = öğrenme.** Kullanıcı önerilen varsayılandan saparsa nedenini sor; cevaba göre `20-Stack/` veya `Rules.md` güncellenir. Sistem böyle gelişir.
 3. **Karar = kayıt.** Önemli teknik karar ilgili `Project.md` → `## Kararlar`: `- YYYY-MM-DD: <karar> — neden: <gerekçe>`.
 4. **Oturum kapanışı.** Anlamlı iş bittiyse `brain` skill'indeki kapanış adımları. 5+ mesajlık bir oturum kart yazılmadan biterse sonraki oturum başında "HAFIZA BORCU" uyarısı çıkar.
-5. **Checkpoint (acil durum).** Çok adımlı bir işe başlarken ya da arka plan ajanı başlatırken `Session/Checkpoint.md`'ye tek satır ekle (proje, ana/ajan, iş, kalınan yer, sonraki adım); önemli adımda güncelle, iş bitince sil. Limit ya da kesinti olursa sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir. Hook "ACİL" derse (limit ≥%98) önce checkpoint'i güncelle. Ayrıntı: `brain` skill'i.
+5. **Checkpoint (acil durum).** Çok adımlı bir işe başlarken ya da arka plan ajanı başlatırken `Session/Checkpoint.md`'ye tek satır ekle (proje, ana/ajan, iş, kalınan yer, sonraki adım); önemli adımda güncelle, iş bitince sil. Limit ya da kesinti olursa sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir. Hook "ACİL" derse (limit ≥%90; mesajda ve araç çağrısından sonra, ajanlarda da) önce checkpoint'i güncelle. Ayrıntı: `brain` skill'i.
 6. **Tarih-saat** sistem saatinden okunur, tahmin edilmez.
 
 ## Skill'ler

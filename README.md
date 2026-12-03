@@ -77,11 +77,11 @@ Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) an
 Kullanım limiti dolar ya da oturum kesilirse yarım iş kaybolmaz.
 
 1. **Checkpoint:** çok adımlı bir iş ya da arka plan ajanı başlarken `Session/Checkpoint.md`'ye tek satır yazılır (proje, iş, kalınan yer, sonraki adım); iş bitince silinir.
-2. **%98 uyarısı:** statusline limit yüzdesini kaydeder; %98'e gelince ajana "ACİL" bağlamı verilir ve önce checkpoint güncellenir.
+2. **%90 uyarısı:** statusline limit yüzdesini kaydeder (ana oturum boştayken de dakikada bir); %90'a gelince hem kullanıcı mesajında hem araç çağrılarından sonra (arka plan ajanları dahil) "ACİL" bağlamı verilir ve önce checkpoint güncellenir. Araç çağrısı uyarısı ajan başına 5 dakikada bir, %95 ve %98'e geçince hemen tekrarlanır.
 3. **Limit işareti:** tur limite takılıp kesilirse `StopFailure` hook'u işaret bırakır.
 4. **Devam:** sonraki oturum başında yarım kalan işler "YARIM KALAN İŞ" olarak en üstte gösterilir.
 
-Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anahtarıyla kullanımda %98 uyarısı çalışmaz; checkpoint ve limit işareti yine çalışır.
+Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anahtarıyla kullanımda %90 uyarısı çalışmaz; checkpoint ve limit işareti yine çalışır.
 
 ## Kullanım
 
@@ -102,7 +102,8 @@ CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
 .claude/
   settings.json           hook ve statusline kaydı
   hooks/session-start.mjs eksik dosyaları oluşturur, kısa bağlam verir (yarım kalan iş en üstte)
-  hooks/statusline.mjs    kullanım limiti yüzdesini kaydeder; %98'de prompt-count.mjs acil uyarı verir
+  hooks/statusline.mjs    kullanım limiti yüzdesini kaydeder; %90'da prompt-count.mjs acil uyarı verir
+  hooks/limit-watch.mjs   %90'da araç çağrısından sonra (ajanlarda da) checkpoint uyarısı verir
   hooks/limit-hit.mjs     tur limite takılıp kesilirse işaret bırakır
   skills/                 setup · project-analysis · brain · new-project
 scripts/
