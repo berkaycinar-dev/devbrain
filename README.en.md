@@ -77,11 +77,16 @@ Project tasks (multi-step work such as writing code, setup, testing, analysis) a
 If your usage limit runs out or the session is cut off, unfinished work is not lost.
 
 1. **Checkpoint:** when a multi-step task or a background agent starts, one line is written to `Session/Checkpoint.md` (project, task, where it stopped, next step); it is removed when the work is done.
-2. **98% warning:** the statusline records your limit usage; at 98% the agent gets an "ACİL" (urgent) context and updates the checkpoint first.
+2. **90% warning:** the statusline records your limit usage (once a minute even while the main session is idle); at 90% an "ACİL" (urgent) context is injected both on your message and after tool calls (background agents included), and the checkpoint is updated first. The tool-call warning repeats every 5 minutes per agent, and immediately when crossing 95% and 98%.
 3. **Limit marker:** if a turn is cut off by the limit, a `StopFailure` hook leaves a marker.
 4. **Resume:** the next session starts with the unfinished work at the top as "YARIM KALAN İŞ" (unfinished work).
 
-The usage percentage is only provided on claude.ai Pro/Max/Ultra plans. With an API key the 98% warning does not fire; the checkpoint and limit marker still work.
+The usage percentage is only provided on claude.ai Pro/Max/Ultra plans. With an API key the 90% warning does not fire; the checkpoint still works.
+
+## Memory debt and audit
+
+- **Memory debt:** if a session of 5+ messages ends without a session card, a `SessionEnd` hook leaves a marker; the next session starts with a "HAFIZA BORCU" (memory debt) warning and offers to write the card.
+- **Audit:** say "audit my brain" and `brain-audit` checks whether open topics, session cards, rules and project paths are still accurate. It is read-only and never writes its suggested fixes without your approval.
 
 ## Usage
 
@@ -92,8 +97,10 @@ The usage percentage is only provided on claude.ai Pro/Max/Ultra plans. With an 
 | New project | "create a new folder called `x` on my desktop: …" |
 | Work on a project | "do this in anchorly: …" |
 | Recall | "how did we do auth before?" |
+| Where you left off | "where were we?" |
 | Add a rule | "don't suggest a CSS framework from now on" |
 | Close the session | "close the session" |
+| Audit memory | "audit my brain" |
 
 ## Structure
 
@@ -102,13 +109,18 @@ CLAUDE.md                 the agent's router and memory protocol
 .claude/
   settings.json           hook and statusline registration
   hooks/session-start.mjs creates missing files, gives a short context (unfinished work first)
-  hooks/statusline.mjs    records limit usage; at 98% prompt-count.mjs injects an urgent warning
+  hooks/prompt-count.mjs  counts messages; injects an urgent warning at 90% usage
+  hooks/statusline.mjs    records limit usage
+  hooks/limit-watch.mjs   at 90%, warns after tool calls (agents too) to update the checkpoint
   hooks/limit-hit.mjs     leaves a marker if a turn is cut off by the limit
-  skills/                 setup · project-analysis · brain · new-project
+  hooks/session-end.mjs   leaves a memory-debt marker when a long session ends without a card
+  hooks/lib.mjs           shared hook helpers
+  skills/                 setup · project-analysis · brain · brain-audit · new-project
 scripts/
   init.mjs                starter files (never touches existing ones)
   github.mjs              repo listing, temp cloning, cleanup
   project.mjs             project folder linking, access, status summary
+  audit.mjs               read-only mechanical audit of the brain
   global-install.mjs      optional global bridge
 Templates/                Project, Pattern templates
 00-Inbox/                 raw ideas

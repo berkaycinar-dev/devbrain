@@ -81,7 +81,12 @@ Kullanım limiti dolar ya da oturum kesilirse yarım iş kaybolmaz.
 3. **Limit işareti:** tur limite takılıp kesilirse `StopFailure` hook'u işaret bırakır.
 4. **Devam:** sonraki oturum başında yarım kalan işler "YARIM KALAN İŞ" olarak en üstte gösterilir.
 
-Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anahtarıyla kullanımda %90 uyarısı çalışmaz; checkpoint ve limit işareti yine çalışır.
+Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anahtarıyla kullanımda %90 uyarısı çalışmaz; checkpoint yine çalışır.
+
+## Hafıza borcu ve denetim
+
+- **Hafıza borcu:** 5+ mesajlık bir oturum oturum kartı yazılmadan kapanırsa `SessionEnd` hook'u işaret bırakır; sonraki oturum "HAFIZA BORCU" uyarısıyla başlar ve kartı yazmayı önerir.
+- **Denetim:** "beyni denetle" dediğinde `brain-audit` açık konuların, oturum kartlarının, kuralların ve proje yollarının hâlâ doğru olup olmadığını kontrol eder. Salt okunurdur; önerdiği düzeltmeleri onayın olmadan yazmaz.
 
 ## Kullanım
 
@@ -92,8 +97,10 @@ Limit yüzdesi yalnızca claude.ai Pro/Max/Ultra aboneliklerinde gelir. API anah
 | Yeni proje | "masaüstünde `x` diye yeni bir klasör kur: …" |
 | Projede çalışmak | "anchorly'de şunu yap: …" |
 | Hatırlamak | "auth'u daha önce nasıl yapmıştık?" |
+| Kaldığın yer | "nerede kalmıştık?" |
 | Kural eklemek | "bundan sonra CSS framework'ü önerme" |
 | Oturumu kapatmak | "oturumu kapat" |
+| Hafızayı denetlemek | "beyni denetle" |
 
 ## Yapı
 
@@ -102,25 +109,29 @@ CLAUDE.md                 ajanın yönlendiricisi ve hafıza protokolü
 .claude/
   settings.json           hook ve statusline kaydı
   hooks/session-start.mjs eksik dosyaları oluşturur, kısa bağlam verir (yarım kalan iş en üstte)
-  hooks/statusline.mjs    kullanım limiti yüzdesini kaydeder; %90'da prompt-count.mjs acil uyarı verir
+  hooks/prompt-count.mjs  mesaj sayar; limit %90'daysa acil uyarı verir
+  hooks/statusline.mjs    kullanım limiti yüzdesini kaydeder
   hooks/limit-watch.mjs   %90'da araç çağrısından sonra (ajanlarda da) checkpoint uyarısı verir
   hooks/limit-hit.mjs     tur limite takılıp kesilirse işaret bırakır
-  skills/                 setup · project-analysis · brain · new-project
+  hooks/session-end.mjs   kartsız kapanan uzun oturum için hafıza borcu işareti bırakır
+  hooks/lib.mjs           hook'ların ortak yardımcıları
+  skills/                 setup · project-analysis · brain · brain-audit · new-project
 scripts/
   init.mjs                başlangıç dosyaları (var olana dokunmaz)
   github.mjs              repo listeleme, geçici klonlama, temizlik
-  project.mjs               proje klasörü bağlama, erişim, durum özeti
-  global-install.mjs          isteğe bağlı global köprü
+  project.mjs             proje klasörü bağlama, erişim, durum özeti
+  audit.mjs               beynin salt okunur mekanik denetimi
+  global-install.mjs      isteğe bağlı global köprü
 Templates/                Proje, Desen şablonları
 00-Inbox/                 ham fikirler
-10-Me/                   Profil · Çalışma tarzı · Zevk · Kurallar
+10-Me/                    Profil · Çalışma tarzı · Zevk · Kurallar
 20-Stack/                 Frontend · Backend · Veri ve Altyapı · Araç ve AI
 30-Projects/<slug>/       her proje için Project.md
 40-Patterns/              tekrar kullanılan çözümler
 50-Playbook/              adım adım geliştirme akışın
 60-Lessons/               hatalar ve öğrenilenler
-90-Archive/                 biten işler, eski oturumlar
-Session/                   son oturum kartları, açık konular, süren işler (Checkpoint)
+90-Archive/               biten işler, eski oturumlar
+Session/                  son oturum kartları, açık konular, süren işler (Checkpoint)
 ```
 
 ## Gizlilik
