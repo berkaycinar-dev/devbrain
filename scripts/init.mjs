@@ -29,6 +29,7 @@ durum: bos
 - Rol ve seviye:
 - Odak alanları:
 - Hedef (şu an neye doğru gidiyor):
+- Dil (yanıt dili):
 
 ## Tek paragrafta düşünme biçimi
 

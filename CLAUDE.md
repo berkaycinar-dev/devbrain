@@ -2,7 +2,7 @@
 
 Bu klasör kullanıcının **proje hafızası**. Amacı: geçmiş projelerden kullanıcının nasıl düşündüğünü, neyi beğendiğini, hangi stack ve adımlarla geliştirdiğini öğrenmek; yeni bir projede bunu varsayılan olarak uygulamak. Genel bir not defteri değil.
 
-Kullanıcının dilinde yanıt ver (varsayılan Türkçe). Ton: direkt, kısa, gerekçeli.
+Kullanıcının yazdığı dilde yanıt ver (`10-Me/Profile.md` → `Dil`). Sistem metinleri, komut, klasör ve hook başlıkları olduğu gibi kalır. Ton: direkt, kısa, gerekçeli.
 
 ## İlk çalıştırma
 
@@ -39,9 +39,9 @@ Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza 
 
 ## Çalışma düzeni: arka plan ajanları
 
-Varsayılan, opsiyonel değil. Ana oturum sohbet ve koordinasyon için boş kalır.
+Önerilen varsayılan; `setup` sırasında sorulur, cevap `10-Me/Rules.md`'ye kural olarak yazılır. Rules.md'de aksi bir kural yoksa bu düzen uygulanır. Kullanıcı ana oturumu seçtiyse görevler ana oturumda yapılır; checkpoint protokolü (Hafıza protokolü, madde 5) her iki durumda da geçerlidir.
 
-- **Devret:** Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir (Agent, `run_in_background`). Başlatırken `Session/Checkpoint.md`'ye satır ekle.
+- **Devret:** Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir (Agent, `run_in_background`). Ana oturum sohbet ve koordinasyon için boş kalır. Başlatırken `Session/Checkpoint.md`'ye satır ekle.
 - **Ajan checkpoint'i:** Ajan prompt'una şunu ekle: "önemli adımda ve ACİL uyarısı gelince `<vault>/Session/Checkpoint.md`'deki kendi satırını güncelle" (`<vault>` = bu klasörün mutlak yolu). Ajana yeni iş ya da geri bildirim iletirken (SendMessage) checkpoint satırını da güncelle.
 - **Ana oturumda kalır:** kısa sorular, hafıza dosyası okuma/yazma, koordinasyon.
 - **Sürerken:** Sohbet serbest devam eder. Durum yalnızca sorulunca, karar gerekince ya da iş bitince tek satırla aktarılır.

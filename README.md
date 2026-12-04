@@ -34,13 +34,15 @@ claude
 
 Kurulum ilk mesajla kendiliğinden başlar (ya da "beynimi kur" komutuyla):
 
-1. **2-3 soru:** hitap şekli, yapılan iş, hedeflenen yön
+1. **2-3 soru:** hitap şekli, yapılan iş, hedeflenen yön, proje görevlerinin arka plan ajanlarına devredilip devredilmeyeceği
 2. **GitHub linki:** ör. `https://github.com/kullanici`
 3. **Repo seçimi:** fork olmayan, son dönemde aktif ve en kapsamlı repolar önerilir; liste kullanıcı tarafından düzenlenebilir
 4. **Analiz:** repolar geçici bir klasöre klonlanır, incelenir ve silinir. Hiçbir script çalıştırılmaz
 5. **Doğrulama:** çıkarımların kısa bir özeti ve belirsiz noktalar için birkaç soru
 
 Özel repoların da dahil edilmesi için önce `gh auth login` çalıştırılmalı ya da `GITHUB_TOKEN` ayarlanmalıdır. GitHub yerine yerel klasör yolları da verilebilir.
+
+Dosya ve klasör adları İngilizce, içerideki talimatlar Türkçedir; asistan kullanıcının yazdığı dilde yanıt verir ve bu dili profile kaydeder. Komut adları ve hook başlıkları (`bagla`, "ACİL", "HAFIZA BORCU" gibi) Türkçe kalır.
 
 ## Projeleri beyinden yönetmek
 
@@ -70,7 +72,9 @@ Bu komut skill'leri `~/.claude/skills/` altına kopyalar ve `~/.claude/CLAUDE.md
 
 ## Çalışma düzeni: arka plan ajanları
 
-Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri bir arka plan ajanına devredilir. Ana oturum sohbet ve koordinasyon için boş kalır: işler sürerken konuşma devam eder, durum bilgisi yalnızca istendiğinde, karar gerektiğinde ya da iş bittiğinde tek satırla iletilir. Ajan raporu geldiğinde sonuç doğrulanır ve kısaca aktarılır. Kısa sorular ve hafıza dosyası işlemleri ana oturumda kalır. Bu düzen tüm kurulumlarda varsayılandır.
+Önerilen varsayılan düzende proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri bir arka plan ajanına devredilir. Ana oturum sohbet ve koordinasyon için boş kalır: işler sürerken konuşma devam eder, durum bilgisi yalnızca istendiğinde, karar gerektiğinde ya da iş bittiğinde tek satırla iletilir. Ajan raporu geldiğinde sonuç doğrulanır ve kısaca aktarılır. Kısa sorular ve hafıza dosyası işlemleri ana oturumda kalır.
+
+Bu düzen kurulum sırasında sorulur ve cevap `10-Me/Rules.md`'ye kural olarak yazılır. `Rules.md`'de aksi bir kural yoksa ajan düzeni uygulanır; ana oturum seçildiyse görevler ana oturumda yapılır. Tercih sonradan "görevleri ana oturumda yap" gibi bir düzeltmeyle değiştirilebilir. Checkpoint mekanizması (aşağıda) her iki durumda da çalışır.
 
 ## Acil durum: limit dolarsa
 

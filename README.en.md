@@ -34,7 +34,7 @@ claude
 
 Setup starts automatically on the first message (or with `beynimi kur`, "set up my brain"):
 
-1. **2-3 questions:** preferred form of address, current work, intended direction
+1. **2-3 questions:** preferred form of address, current work, intended direction, whether project tasks should be handed to background agents
 2. **GitHub link**, e.g. `https://github.com/username`
 3. **Repo selection:** non-fork, recently active, most substantial repos are suggested; the list can be edited
 4. **Analysis:** repos are cloned to a temp folder, read and then deleted. No scripts from them are run
@@ -42,7 +42,7 @@ Setup starts automatically on the first message (or with `beynimi kur`, "set up 
 
 To include private repos, run `gh auth login` or set `GITHUB_TOKEN` first. Local folder paths can be used instead of GitHub.
 
-File and folder names are in English; the instructions inside are in Turkish, and the assistant replies in the user's language.
+File and folder names are in English; the instructions inside are in Turkish. The assistant replies in the language the user writes in and records it in the profile. Command names and hook headings (`bagla`, "ACİL", "HAFIZA BORCU" and so on) stay in Turkish.
 
 ## Managing projects from the brain
 
@@ -72,7 +72,9 @@ This copies the skills to `~/.claude/skills/` and adds a short marked block to `
 
 ## Workflow: background agents
 
-Project tasks (multi-step work such as writing code, setup, testing, analysis) are not done in the main session; each one is handed to a background agent. The main session stays free for conversation and coordination: the conversation continues while work runs, and status is reported in a single line only on request, when a decision is needed or when the work is done. When an agent reports back, the result is verified and summarized briefly. Quick questions and memory file operations stay in the main session. This is the default for all installations.
+In the recommended default, project tasks (multi-step work such as writing code, setup, testing, analysis) are not done in the main session; each one is handed to a background agent. The main session stays free for conversation and coordination: the conversation continues while work runs, and status is reported in a single line only on request, when a decision is needed or when the work is done. When an agent reports back, the result is verified and summarized briefly. Quick questions and memory file operations stay in the main session.
+
+This workflow is asked about during setup, and the answer is written to `10-Me/Rules.md` as a rule. Unless `Rules.md` has a rule saying otherwise, the agent workflow applies; if the main session was chosen, tasks are done in the main session. The choice can be changed later with a correction such as "do tasks in the main session". The checkpoint mechanism (below) works either way.
 
 ## Emergency: when the limit is reached
 

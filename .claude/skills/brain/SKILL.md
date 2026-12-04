@@ -33,7 +33,7 @@ Eklemeden önce benzerine bak: varsa birleştir, çelişiyorsa tarihiyle güncel
 ```
 - YYYY-MM-DD HH:MM · <proje> · <ana|ajan:ad> · <iş> — kalınan: <nerede> — sonraki: <adım>
 ```
-- Çok adımlı bir işe başlarken ve her arka plan ajanı başlatırken satır ekle (ajana verilen görevi bir cümleyle yaz). Tek mesajlık işler için yazma. Proje görevleri zaten arka plan ajanına verilir: `CLAUDE.md` → "Çalışma düzeni".
+- Çok adımlı bir işe başlarken ve her arka plan ajanı başlatırken satır ekle (ajana verilen görevi bir cümleyle yaz). Tek mesajlık işler için yazma. Proje görevlerinin ajana mı ana oturuma mı verileceği: `CLAUDE.md` → "Çalışma düzeni"; checkpoint her iki durumda da yazılır.
 - Önemli bir adım bitince "kalınan" ve "sonraki"yi güncelle; ajan sonucu gelince ya da iş bitince satırı sil.
 - Hook "ACİL" bağlamı enjekte ederse (kullanım limiti ≥%90) başka bir şeye geçmeden tüm satırları güncelle; uzun yeni iş başlatma. Ajan bu uyarıyı araç çağrısından sonra kendisi alır ve yalnızca kendi satırını günceller.
 - Ajan başlatırken prompt'una ekle: "önemli adımda ve ACİL uyarısı gelince `<vault>/Session/Checkpoint.md`'deki kendi satırını güncelle" (`<vault>` mutlak yol; ajan başka cwd'de çalışabilir). Ajana SendMessage ile yeni iş ya da geri bildirim iletince satırı da güncelle.

@@ -15,9 +15,15 @@ Hedef: kullanıcı hakkında **hiçbir şey varsaymadan**, onun GitHub projeleri
 Kısa bir selamla başla, sonra sor:
 1. Sana nasıl hitap edeyim? Ne iş yapıyorsun, hangi seviyedesin? (öğrenci, junior, senior, freelancer…)
 2. Şu an neye doğru ilerliyorsun? (ör. full-stack olmak, ürün çıkarmak, iş bulmak)
-3. Analize dahil etmemi istemediğin bir şey var mı? (isteğe bağlı)
+3. Proje görevlerini (kod yazma, kurulum, test) arka plan ajanlarına mı devredeyim (önerilen: işler yanda sürerken sohbete devam edebilirsin), yoksa ana oturumda mı yapayım?
 
-Cevabı aldıktan sonra `node scripts/init.mjs` çalıştır ve cevapları `10-Me/Profile.md` → `## Kim` bölümüne `(beyan)` olarak yaz.
+Soruları kullanıcının yazdığı dilde sor. Analize dahil edilmeyecek repolar 3. adımda sorulur.
+
+Cevabı aldıktan sonra `node scripts/init.mjs` çalıştır, sonra:
+- 1-2. soruların cevaplarını `10-Me/Profile.md` → `## Kim` bölümüne `(beyan)` olarak yaz. Kullanıcının yazdığı dili `Dil:` satırına yaz (`(gözlem)`; kullanıcı başka bir dil isterse `(beyan)`).
+- 3. sorunun cevabını `10-Me/Rules.md` → `## Süreç ve iletişim` altına kural olarak yaz (tarih sistem saatinden):
+  - Ajan seçildiyse ya da cevap belirsizse: `- YYYY-MM-DD: Proje görevleri arka plan ajanına verilir; ana oturum sohbet ve koordinasyon için boş kalır — neden: <kullanıcının gerekçesi; yoksa "önerilen varsayılan kabul edildi"> (beyan).`
+  - Ana oturum seçildiyse: `- YYYY-MM-DD: Proje görevleri ana oturumda yapılır, arka plan ajanına devredilmez — neden: <kullanıcının gerekçesi; yoksa "belirtilmedi"> (beyan).`
 
 ## 2. GitHub linkini iste
 
