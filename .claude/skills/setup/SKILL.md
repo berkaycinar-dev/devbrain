@@ -51,7 +51,7 @@ Repolar işletim sisteminin geçici klasörüne klonlanır, vault'a girmez.
 
 Her repo için `project-analysis` skill'inin **Topla, Çıkar ve Yaz** adımlarının 1-2. maddelerini uygula: `30-Projects/<slug>/Project.md` ve index satırı. Frontmatter'da `kaynak: github.com/<sahip>/<repo>` yaz. Kullanıcının commit'lerini ayırmak için önce `git shortlog -sne`'ye bak; GitHub kullanıcı adıyla eşleşen ad ve e-postaları kullan, emin değilsen sor.
 
-Repo sayısı çoksa kullanıcıya kısa ilerleme ver ("3/7: anchorly bitti"). Ama her repodan sonra profil yazma.
+Repo sayısı çoksa kullanıcıya kısa ilerleme ver ("3/7: my-app bitti"). Ama her repodan sonra profil yazma.
 
 ## 5. Sentezle (hepsi bitince bir kez)
 

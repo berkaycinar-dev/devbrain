@@ -14,7 +14,7 @@ const read = (rel) => {
 };
 const daysSince = (iso) => Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5);
 
-// "- 2026-12-02 · pilates-site: konu — sonraki: adım"
+// "- YYYY-MM-DD · my-app: konu — sonraki: adım"
 export function openTopics() {
   const t = read("Session/Open-Topics.md");
   if (!t) return [];

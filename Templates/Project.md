@@ -27,7 +27,7 @@ etiketler: []
 ## Kararlar
 - YYYY-MM-DD: <karar> — neden: <gerekçe>
 
-## Beğendiklerim / iyi çalışanlar
+## İyi çalışanlar
 -
 
 ## Sorunlar ve dersler

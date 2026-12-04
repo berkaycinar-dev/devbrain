@@ -2,25 +2,25 @@
 
 # devbrain
 
-**Teach your AI how you build.**
+**A Markdown-based project memory for Claude Code.** The AI assistant learns how the user builds software from their past projects.
 
-A project-focused second brain for Claude Code. Give it your GitHub link; it reads your repositories and works out, with evidence, which stacks you pick and why, how you commit and test, and what you like in a UI. When you start a new project it proposes those choices as defaults, and it keeps learning as you correct it.
+devbrain reads the repositories on a GitHub profile and derives an evidence-based profile: which stacks are chosen and why, commit and testing habits, UI preferences. When a new project is started, these preferences are proposed as defaults. The user's corrections are saved as rules and the profile is updated over time.
 
-Everyone starts from the same template, but it grows into a different brain for each user. It ships with no built-in persona or stack preferences; all of it comes from your own projects.
+Every installation starts from the same template; the content diverges per user. There is no built-in persona or stack preference; the profile is built only from the user's own projects and statements.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A["Your GitHub repos"] -->|"setup / project-analysis"| B["Profile · Stack · Patterns · Playbook"]
-    B -->|"new-project"| C["New project, your way"]
+    A["GitHub repos"] -->|"setup / project-analysis"| B["Profile · Stack · Patterns · Playbook"]
+    B -->|"new-project"| C["New project in the learned style"]
     C -->|"decisions, corrections"| B
 ```
 
-1. **Learns:** asks you 2-3 questions, asks for your GitHub link, then reads your repositories and their git history. In team projects it only counts your own commits.
-2. **Backs every claim:** each one links to a project, `(kanıt: [[project-a]], [[project-b]])`. A choice seen in 2+ projects becomes a default. It asks you about anything it isn't sure of.
-3. **Applies:** when you say "let's start a new project", it proposes your stack, folder layout and order of steps.
-4. **Adapts:** when you say "don't do it like that", it saves that as a rule. If you deviate from a default, it asks why and updates your profile.
+1. **Learning:** 2-3 questions are asked, a GitHub link is requested, then the repositories and their git history are read. In team projects only the user's own commits are counted.
+2. **Evidence:** every claim links to a project: `(kanıt: [[project-a]], [[project-b]])`. A choice seen in 2+ projects becomes a default. Uncertain points are asked as questions.
+3. **Applying:** on "let's start a new project", the learned stack, folder layout and order of steps are proposed.
+4. **Adapting:** a correction such as "don't do it like that" is saved as a rule. When a default is not followed, the reason is asked and the profile is updated.
 
 ## Setup
 
@@ -32,25 +32,25 @@ cd devbrain
 claude
 ```
 
-Setup starts on your first message (or say `beynimi kur`, "set up my brain"):
+Setup starts automatically on the first message (or with `beynimi kur`, "set up my brain"):
 
-1. **2-3 questions:** what to call you, what you do, where you're heading
-2. **Your GitHub link**, e.g. `https://github.com/username`
-3. **Pick repos:** it suggests your own, recently active, most substantial repos; add or remove any
-4. **Analysis:** repos are cloned to a temp folder, read and then deleted. No scripts from them are ever run
-5. **Check:** a short "here's what I learned about you" summary and a few questions about anything uncertain
+1. **2-3 questions:** preferred form of address, current work, intended direction
+2. **GitHub link**, e.g. `https://github.com/username`
+3. **Repo selection:** non-fork, recently active, most substantial repos are suggested; the list can be edited
+4. **Analysis:** repos are cloned to a temp folder, read and then deleted. No scripts from them are run
+5. **Verification:** a short summary of the findings and a few questions about uncertain points
 
-To include private repos, run `gh auth login` or set `GITHUB_TOKEN` first. Local folder paths work too.
+To include private repos, run `gh auth login` or set `GITHUB_TOKEN` first. Local folder paths can be used instead of GitHub.
 
-File and folder names are in English; the instructions inside are in Turkish, and the assistant replies in your language.
+File and folder names are in English; the instructions inside are in Turkish, and the assistant replies in the user's language.
 
-## Manage your projects from the brain
+## Managing projects from the brain
 
-The brain folder is your control center: you open Claude here, while the code lives in each project's own folder, next to the brain, not inside it.
+The brain folder acts as a control center: Claude is opened here, while the code lives in each project's own folder, outside the brain.
 
-1. **Start:** "create a new folder called `todo-app` on my desktop for …" → a proposal in your stack, then folder + `git init` + scaffold after you approve.
+1. **Start:** "create a new folder called `my-app` on the desktop for …" → a proposal based on the learned stack, then folder + `git init` + scaffold after approval.
 2. **Link:** the project is recorded in `30-Projects/<slug>/Project.md` with its `yol:` (path) and the folder is added to Claude's allowed directories (`.claude/settings.local.json`, git-ignored).
-3. **Work:** say "do X in anchorly"; the path is read from `Project.md` and the project's rules and decisions are applied. Code goes to the project folder; decisions and lessons go to the brain.
+3. **Work:** for a request such as "do this in project X", the path is read from `Project.md` and the project's rules and decisions are applied. Code goes to the project folder; decisions and lessons go to the brain.
 4. **Track:** every session starts with each active project's folder, branch, last commit and uncommitted changes.
 
 ```sh
@@ -59,25 +59,27 @@ node scripts/project.mjs ayir <slug>                    # remove access
 node scripts/project.mjs durum                          # summary of active projects
 ```
 
-### Use it from any project folder (optional)
+### Using it from other project folders (optional)
+
+Since most work happens in project folders, the brain can be made available from any folder:
 
 ```sh
 node scripts/global-install.mjs          # install or update
 node scripts/global-install.mjs --kaldir # remove
 ```
 
-This copies the skills to `~/.claude/skills/` and adds a short marked block to `~/.claude/CLAUDE.md`. It touches nothing else.
+This copies the skills to `~/.claude/skills/` and adds a short marked block to `~/.claude/CLAUDE.md`. No other files are modified.
 
 ## Workflow: background agents
 
-Project tasks (multi-step work such as writing code, setup, testing, analysis) are not done in the main session; each one is handed to a background agent. The main session stays free for conversation and coordination: you keep talking while work runs, and status arrives in a single line only when you ask, when a decision is needed or when the work is done. When an agent reports back, the result is verified and summarized briefly. Quick questions and memory files stay in the main session. This is the default for everyone.
+Project tasks (multi-step work such as writing code, setup, testing, analysis) are not done in the main session; each one is handed to a background agent. The main session stays free for conversation and coordination: the conversation continues while work runs, and status is reported in a single line only on request, when a decision is needed or when the work is done. When an agent reports back, the result is verified and summarized briefly. Quick questions and memory file operations stay in the main session. This is the default for all installations.
 
-## Emergency: when you hit the limit
+## Emergency: when the limit is reached
 
-If your usage limit runs out or the session is cut off, unfinished work is not lost.
+If the usage limit runs out or the session is cut off, unfinished work is not lost.
 
 1. **Checkpoint:** when a multi-step task or a background agent starts, one line is written to `Session/Checkpoint.md` (project, task, where it stopped, next step); it is removed when the work is done.
-2. **90% warning:** the statusline records your limit usage (once a minute even while the main session is idle); at 90% an "ACİL" (urgent) context is injected both on your message and after tool calls (background agents included), and the checkpoint is updated first. The tool-call warning repeats every 5 minutes per agent, and immediately when crossing 95% and 98%.
+2. **90% warning:** the statusline records limit usage (once a minute even while the main session is idle); at 90% an "ACİL" (urgent) context is injected both on the user's message and after tool calls (background agents included), and the checkpoint is updated first. The tool-call warning repeats every 5 minutes per agent, and immediately when crossing 95% and 98%.
 3. **Limit marker:** if a turn is cut off by the limit, a `StopFailure` hook leaves a marker.
 4. **Resume:** the next session starts with the unfinished work at the top as "YARIM KALAN İŞ" (unfinished work).
 
@@ -85,19 +87,19 @@ The usage percentage is only provided on claude.ai Pro/Max/Ultra plans. With an 
 
 ## Memory debt and audit
 
-- **Memory debt:** if a session of 5+ messages ends without a session card, a `SessionEnd` hook leaves a marker; the next session starts with a "HAFIZA BORCU" (memory debt) warning and offers to write the card.
-- **Audit:** say "audit my brain" and `brain-audit` checks whether open topics, session cards, rules and project paths are still accurate. It is read-only and never writes its suggested fixes without your approval.
+- **Memory debt:** if a session of 5+ messages ends without a session card, a `SessionEnd` hook leaves a marker; the next session starts with a "HAFIZA BORCU" (memory debt) warning and suggests writing the card.
+- **Audit:** the command "audit my brain" runs `brain-audit`, which checks whether open topics, session cards, rules and project paths are still accurate. It is read-only and does not write its suggested fixes without the user's approval.
 
 ## Usage
 
-| What you want | Say |
+| Goal | Example phrase |
 |---|---|
 | First setup | "set up my brain" (`beynimi kur`) |
 | Add a repo | "analyze this repo: https://github.com/username/repo" |
-| New project | "create a new folder called `x` on my desktop: …" |
-| Work on a project | "do this in anchorly: …" |
+| New project | "create a new folder called `my-app` on the desktop: …" |
+| Work on a project | "do this in project X: …" |
 | Recall | "how did we do auth before?" |
-| Where you left off | "where were we?" |
+| Resume | "where were we?" |
 | Add a rule | "don't suggest a CSS framework from now on" |
 | Close the session | "close the session" |
 | Audit memory | "audit my brain" |
@@ -128,7 +130,7 @@ Templates/                Project, Pattern templates
 20-Stack/                 Frontend · Backend · Data and Infra · Tools and AI
 30-Projects/<slug>/       a Project.md per project
 40-Patterns/              reusable solutions
-50-Playbook/              your step-by-step dev flow
+50-Playbook/              step-by-step development flow
 60-Lessons/               mistakes and lessons
 90-Archive/               finished work, old sessions
 Session/                  recent session cards, open topics, running work (Checkpoint)
@@ -136,14 +138,14 @@ Session/                  recent session cards, open topics, running work (Check
 
 ## Privacy
 
-- Everything lives in local Markdown files. No server, database or API key.
-- Your personal folders (`10-Me/`, `30-Projects/` …) are **git-ignored by default**, so pushing a fork never publishes your profile. Remove that block from `.gitignore` if you want to back up your brain in your own private repo.
-- Repos are cloned to your OS temp folder and deleted after analysis; nothing in them is executed. Project code is not copied into the brain; `.env` files and secrets are never read or written.
-- Whatever the assistant reads is sent to your AI provider. "Local" describes where the files live, not where the model runs.
+- All data is stored in local Markdown files. No separate server, database or API key is required.
+- Personal folders (`10-Me/`, `30-Projects/` …) are **git-ignored by default**, so pushing a fork does not publish the profile. To back up the brain in a private repo, the corresponding block in `.gitignore` can be removed.
+- Repos are cloned to the OS temp folder and deleted after analysis; nothing in them is executed. Project code is not copied into the brain; `.env` files and secrets are never read or written.
+- Content read by the assistant is sent to the AI provider in use. "Local" describes where the files live, not where the model runs.
 
 ## Contributing
 
-Issues and PRs are welcome. Especially: adaptations for other AI clients (Codex, Cursor), project markers for new languages and ecosystems, playbook examples.
+Issues and PRs are welcome. Areas of particular interest: adaptations for other AI clients (Codex, Cursor), project markers for new languages and ecosystems, playbook examples.
 
 ## License
 

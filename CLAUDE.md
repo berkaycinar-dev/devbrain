@@ -32,7 +32,7 @@ Oturum başında hook şunları özetler: Kurallar, Profil, proje listesi, son o
 Kullanıcı projelerini bu klasörden yönetir. Kod proje klasöründe, hafıza burada.
 
 - **Başlatma:** "şurada yeni bir klasör kur" → `new-project` skill'i: klasör + `Project.md` (`yol:`) + `node scripts/project.mjs bagla <slug> <yol>`.
-- **Çalışma:** Kullanıcı bir projeden bahsedince (`anchorly'de şunu yap`) yolu `30-Projects/<slug>/Project.md` → `yol:`'dan al, tahmin etme. Önce o `Project.md`'nin Kurallar ve Kararlar bölümünü oku. Dosya işlemlerinde mutlak yol, git'te `git -C <yol>` kullan. Projede `CLAUDE.md` varsa oku.
+- **Çalışma:** Kullanıcı bir projeden bahsedince (ör. `my-app'te şunu yap`) yolu `30-Projects/<slug>/Project.md` → `yol:`'dan al, tahmin etme. Önce o `Project.md`'nin Kurallar ve Kararlar bölümünü oku. Dosya işlemlerinde mutlak yol, git'te `git -C <yol>` kullan. Projede `CLAUDE.md` varsa oku.
 - **Erişim:** Oturum başı özetinde "erişim yok" görünen proje için `node scripts/project.mjs bagla <slug> <yol>` çalıştır. Proje bitince ya da bırakılınca `ayir`.
 - **Sınır:** Proje koduna dokunulan iş proje klasöründe kalır. Buraya yalnızca karar, kural, ders, desen ve oturum kartı yazılır. Commit ve push yalnızca kullanıcı isteyince.
 - **Birden çok proje:** Hangi projede çalışıldığı belirsizse sor. Oturum kartında proje slug'ı yazılır.

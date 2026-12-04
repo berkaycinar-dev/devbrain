@@ -30,7 +30,7 @@ Profil boşsa (`10-Me/Profile.md` içinde `durum: bos`) önce `setup`'u öner; y
 1. Klasörü oluştur, `git init -b main`.
 2. Beyne kaydet: `Templates/Project.md`'den `30-Projects/<slug>/Project.md` (durum: aktif, `yol: <mutlak yol>`, ilk kararlar), `_Index.md`'ye satır.
 3. Bağla: `node scripts/project.mjs bagla <slug> <yol>` → klasör Claude'un erişim listesine girer (`.claude/settings.local.json`). Kesin olarak bir sonraki oturumdan geçerlidir; bu oturumda izin sorulursa kullanıcı onaylar.
-4. İskeleti playbook sırasıyla kur: iskelet → lint/format/test → ilk özellik. İki dilli README (Kurallar). İlk commit kullanıcının commit stiliyle.
+4. İskeleti playbook sırasıyla kur: iskelet → lint/format/test → ilk özellik. README dili ve biçimi kullanıcının Kurallar'ına ve Çalışma Tarzı'na göre. İlk commit kullanıcının commit stiliyle.
 5. Kurulum komutlarını (`npm create`, `npm install`) proje klasöründe çalıştır; komutlarda mutlak yol ya da `git -C <yol>` kullan.
 
 ## 5. Sonra

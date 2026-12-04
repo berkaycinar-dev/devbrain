@@ -28,7 +28,7 @@ function stripBlock(text) {
 
 const block = `${BEGIN}
 ## İkinci beyin
-Proje hafızam şurada: \`${vault}\`. Yeni proje başlatırken, mimari ya da stack kararı verirken, "daha önce nasıl yapmıştık" sorulduğunda oradan oku (\`10-Me/\`, \`20-Stack/\`, \`30-Projects/_Index.md\`, \`40-Patterns/\`, \`50-Playbook/\`). Düzeltmelerimi, kararlarımı ve anlamlı oturum sonuçlarını \`beyin\` skill'iyle oraya yaz. Proje kodunu oraya kopyalama.
+Kullanıcının proje hafızası şurada: \`${vault}\`. Yeni proje başlatırken, mimari ya da stack kararı verirken, "daha önce nasıl yapmıştık" sorulduğunda oradan oku (\`10-Me/\`, \`20-Stack/\`, \`30-Projects/_Index.md\`, \`40-Patterns/\`, \`50-Playbook/\`). Kullanıcının düzeltmelerini, kararlarını ve anlamlı oturum sonuçlarını \`brain\` skill'iyle oraya yaz. Proje kodunu oraya kopyalama.
 ${END}`;
 
 mkdirSync(SKILLS_DST, { recursive: true });

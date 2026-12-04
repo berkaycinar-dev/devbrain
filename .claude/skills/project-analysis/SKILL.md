@@ -16,12 +16,12 @@ Amaç: projeden **kullanıcının nasıl düşündüğünü** çıkarmak. Sadece
 
 ## 1. Topla (salt okunur, `node_modules`, `dist`, `.git` içi, `.env*` hariç)
 
-- README / README.tr / CLAUDE.md / AGENTS.md / docs/ altındaki plan ve kararlar
-- `package.json`, `pyproject.toml`, `*.csproj`, `docker-compose.yml`, `render.yaml`, `vercel.json`, CI dosyaları
+- README (ve varsa dil varyantları) / CLAUDE.md / AGENTS.md / docs/ altındaki plan ve kararlar
+- `package.json`, `pyproject.toml`, `*.csproj`, `docker-compose.yml`, deploy yapılandırması (`Dockerfile`, hosting platformu dosyaları), CI dosyaları
 - Klasör ağacı (2-3 seviye)
 - Git: `git log --format='%cs %s' | head -80`, toplam commit, ilk/son tarih, branch isimlendirme, commit mesaj stili
 - Lint/format/test ayarları, tsconfig
-- 2-4 temsilî kaynak dosyası (giriş noktası, bir route/servis, bir UI bileşeni) — kod stilini görmek için
+- 2-4 temsilî kaynak dosyası (giriş noktası, bir route/servis, bir UI bileşeni): kod stilini görmek için
 - UI varsa: renk/tema/tipografi kararları, kullanılan UI kütüphanesi
 
 ## 2. Çıkar
@@ -31,7 +31,7 @@ Amaç: projeden **kullanıcının nasıl düşündüğünü** çıkarmak. Sadece
 | Amaç | Ne problemi çözüyor? Kişisel, ödev, ürün, öğrenme? |
 | Stack | Her katmanda ne seçmiş? Alternatif yerine neden? |
 | Mimari | Katmanlama, klasör düzeni, monorepo mu, sözleşme (contracts) var mı? |
-| Süreç | Commit stili, branch akışı, PR, test, CI, dokümantasyon alışkanlığı, iki dilli README? |
+| Süreç | Commit stili, branch akışı, PR, test, CI, dokümantasyon alışkanlığı, README dili? |
 | Kalite | Lint, tip güvenliği, test kapsamı, hata yönetimi |
 | Zevk | Tasarım dili, isimlendirme, sadelik/yoğunluk |
 | AI kullanımı | CLAUDE.md, ajan planları, otomasyon |
@@ -39,12 +39,12 @@ Amaç: projeden **kullanıcının nasıl düşündüğünü** çıkarmak. Sadece
 
 ## 3. Yaz
 
-1. `30-Projects/<slug>/Project.md` — `Templates/Project.md` biçiminde. Kısa tut (ideal < 120 satır).
-2. `30-Projects/_Index.md` — tek satır: `- [[<slug>/Project|<Ad>]] — tür · stack özeti · durum · tarih`
-3. `20-Stack/*.md` — ilgili teknolojinin satırına kanıt ekle; yeni teknoloji ise satır aç. 2+ projede görülen = **varsayılan**.
-4. `10-Me/Workflow.md` ve `10-Me/Taste.md` — yeni, kanıtlı sinyal varsa ekle; aynısı varsa sadece kanıt listesine projeyi ekle.
-5. `40-Patterns/` — 2+ projede tekrarlanan ya da açıkça bilinçli bir çözüm varsa desen notu aç (`Templates/Pattern.md`), `40-Patterns/_Index.md`'ye ekle.
-6. `60-Lessons/Lessons.md` — commit geçmişinden ya da dokümandan net bir ders çıktıysa.
+1. `30-Projects/<slug>/Project.md`: `Templates/Project.md` biçiminde. Kısa tut (ideal < 120 satır).
+2. `30-Projects/_Index.md`: tek satır, biçim `- [[<slug>/Project|<Ad>]] — tür · stack özeti · durum · tarih`
+3. `20-Stack/*.md`: ilgili teknolojinin satırına kanıt ekle; yeni teknoloji ise satır aç. 2+ projede görülen = **varsayılan**.
+4. `10-Me/Workflow.md` ve `10-Me/Taste.md`: yeni, kanıtlı sinyal varsa ekle; aynısı varsa sadece kanıt listesine projeyi ekle.
+5. `40-Patterns/`: 2+ projede tekrarlanan ya da açıkça bilinçli bir çözüm varsa desen notu aç (`Templates/Pattern.md`), `40-Patterns/_Index.md`'ye ekle.
+6. `60-Lessons/Lessons.md`: commit geçmişinden ya da dokümandan net bir ders çıktıysa.
 
 ## Kurallar
 

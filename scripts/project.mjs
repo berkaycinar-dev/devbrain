@@ -76,7 +76,7 @@ function setDirs(fn) {
 
 function bagla(slug, yolArg) {
   if (!slug || !yolArg) throw new Error("kullanım: bagla <slug> <yol>");
-  if (!isAbsolute(yolArg)) throw new Error("yol mutlak olmalı (ör. C:\\Users\\...\\proje)");
+  if (!isAbsolute(yolArg)) throw new Error("yol mutlak olmalı (ör. /home/kullanici/proje ya da C:\\projeler\\proje)");
   const yol = norm(yolArg);
   const rel = relative(ROOT, yol);
   if (!rel.startsWith("..") && !isAbsolute(rel)) throw new Error("proje klasörü beyin klasörünün içinde olamaz");
