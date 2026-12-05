@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Yeni bir projeyi kullanıcının verdiği klasörde, onun geçmişinden öğrenilmiş stack, mimari ve playbook ile başlatır ve beyne bağlar. Tetik - "şurada yeni bir klasör kur", "<yol>'da yeni proje başlat", "yeni proje başlatalım", "şu fikri projeye dönüştür", "bunu benim tarzımda kur".
+description: Yeni bir projeyi kullanıcının verdiği klasörde, onun geçmişinden öğrenilmiş stack, mimari ve playbook ile başlatır ve beyne bağlar. Tetik - "şurada yeni bir klasör kur", "<yol>'da yeni proje başlat", "yeni proje başlatalım", "şu fikri projeye dönüştür", "bunu benim tarzımda kur"; kendiliğinden - başka bir projenin oturumunda bile yeni bir repo ya da ayrı proje klasörü açıldığında (yalnızca kayıt adımları: 4.2, 4.3 ve 5).
 ---
 
 # Yeni proje
@@ -34,5 +34,6 @@ Profil boşsa (`10-Me/Profile.md` içinde `durum: bos`) önce `setup`'u öner; y
 5. Kurulum komutlarını (`npm create`, `npm install`) proje klasöründe çalıştır; komutlarda mutlak yol ya da `git -C <yol>` kullan.
 
 ## 5. Sonra
+- Proje public olduysa kullanıcının `Rules.md`'sindeki public proje adımlarını (ör. portfolyoya ekleme) aynı oturumda uygula.
 - Kullanıcı öneriden saparsa nedenini sor; `Rules.md` veya `20-Stack/`'e işle.
 - Oturum kapanışında `brain` skill'inin kapanış adımları (kartta proje slug'ı).
