@@ -47,10 +47,43 @@ function git(cwd, args) {
   }
 }
 
+// git hatasını sınıflar: "git deposu değil" ile "erişilemedi" ayrı şeylerdir (izin, sahiplik, zaman aşımı).
+export function classifyGitError(e) {
+  if (e?.code === "ENOENT") return "git-kurulu-degil";
+  if (e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM") return "erisilemedi";
+  const msg = String(e?.stderr || e?.message || "").toLowerCase();
+  if (/not a git repository/.test(msg)) return "git-deposu-degil";
+  if (/does not have any commits|unknown revision|ambiguous argument .?head/.test(msg)) return "commit-yok";
+  return "erisilemedi";
+}
+
+// { tur: "repo" | "klasor-yok" | "git-deposu-degil" | "commit-yok" | "erisilemedi" | "git-kurulu-degil", branch? }
+export function gitDurum(yol) {
+  if (!existsSync(yol)) return { tur: "klasor-yok" };
+  try {
+    const out = execFileSync("git", ["-C", yol, "rev-parse", "--abbrev-ref", "HEAD"], {
+      encoding: "utf8",
+      timeout: 1500,
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    return { tur: "repo", branch: out };
+  } catch (e) {
+    return { tur: classifyGitError(e) };
+  }
+}
+
+const GIT_ETIKET = {
+  "klasor-yok": "klasör yok",
+  "git-deposu-degil": "git deposu değil",
+  "commit-yok": "git deposu, commit yok",
+  erisilemedi: "erişilemedi (izin, sahiplik ya da zaman aşımı)",
+  "git-kurulu-degil": "git kurulu değil",
+};
+
 export function ozet(yol) {
-  if (!existsSync(yol)) return "klasör yok";
-  const branch = git(yol, ["rev-parse", "--abbrev-ref", "HEAD"]);
-  if (branch === null) return "git yok";
+  const d = gitDurum(yol);
+  if (d.tur !== "repo") return GIT_ETIKET[d.tur] ?? d.tur;
+  const branch = d.branch;
   const son = git(yol, ["log", "-1", "--format=%cs %s"]) || "commit yok";
   const kirli = (git(yol, ["status", "--porcelain"]) || "").split("\n").filter(Boolean).length;
   return `${branch} · son: ${son.slice(0, 80)}${kirli ? ` · ${kirli} değişiklik commit'lenmedi` : ""}`;

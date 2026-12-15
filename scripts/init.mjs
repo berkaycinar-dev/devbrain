@@ -1,10 +1,11 @@
 // Kişisel başlangıç dosyalarını oluşturur. Var olan dosyaya asla dokunmaz.
 // Doğrudan: `node scripts/init.mjs`  ·  SessionStart hook'u da her oturumda çağırır.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// DEVBRAIN_ROOT yalnızca testler içindir (geçici fixture vault); normalde script klasörünün bir üstü.
+export const ROOT = process.env.DEVBRAIN_ROOT ? resolve(process.env.DEVBRAIN_ROOT) : join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const stack = (alan, satirlar) => `# ${alan}
 
@@ -69,7 +70,7 @@ Neyi beğeniyor, neyi beğenmiyor? Arayüz, kod, ürün.
 `,
   "10-Me/Rules.md": `# Kurallar
 
-Kullanıcının düzeltmeleri ve açık tercihleri. Biçim: \`- YYYY-MM-DD: <kural> — neden: <tek cümle>\`. Her oturumda yüklenir, kural en fazla iki satır; ayrıntı \`Rules-Detail.md\`'ye. Tek projeye ait kural o \`Project.md\` → \`## Kurallar\`'a.
+Kullanıcının düzeltmeleri ve açık tercihleri. Biçim: \`- YYYY-MM-DD: <kural> — neden: <tek cümle>\`. Her oturumda kısaltılarak yüklenir; satır en fazla 300 karakter, ayrıntı \`Rules-Detail.md\`'ye, burada \`(ayrıntı: Rules-Detail.md#başlık)\` kalır. Tek projeye ait kural o \`Project.md\` → \`## Kurallar\`'a.
 
 ## Genel
 
@@ -124,21 +125,22 @@ Kullanıcının geçmiş projelerinden çıkarılmış adım sırası. setup / p
 `,
   "Session/Last-Session.md": `# Son Oturum
 
-En yeni kart en üstte. Son 5 kart kalır, eskiler \`90-Archive/Sessions.md\`'ye.
+Geçmiş özeti: ne yapıldı. En yeni kart en üstte, kart en fazla ~1000 karakter. Son 5 kart kalır; fazlası \`node scripts/cards.mjs arsivle\` ile \`90-Archive/Sessions.md\`'ye.
 
 <!-- KARTLAR -->
 `,
   "Session/Checkpoint.md": `# Checkpoint
 
-Şu an süren işler. Limit dolarsa ya da oturum kesilirse sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir.
+Şu an süren işler; en güncel kaynak budur (son kart ve açık konulardan üstün). Limit dolarsa ya da oturum kesilirse sonraki oturum bunu "YARIM KALAN İŞ" olarak gösterir.
 Biçim: \`- YYYY-MM-DD HH:MM · <proje> · <ana|ajan:ad> · <iş> — kalınan: <nerede> — sonraki: <adım>\`
-Görev/ajan başlarken satır ekle, ilerledikçe güncelle, bitince sil. Oturum kartı yazılınca liste boşalır.
+Satır en fazla ~300 karakter (hook fazlasını keser); ayrıntı Project.md'ye. Görev/ajan başlarken satır ekle, ilerledikçe güncelle, bitince sil. Oturum kartı yazılınca liste boşalır.
 
 <!-- İŞLER -->
 `,
   "Session/Open-Topics.md": `# Açık Konular
 
-Biçim: \`- YYYY-MM-DD · <proje|genel>: <konu> — sonraki: <adım>\`. Tarih, son güncelleme günü. Biten konu Kapanan'a tek satırla.
+Yalnızca bekleyen kararlar ve dış bağımlılıklar; yapılacak iş listesi görev aracında (varsa), süren iş Checkpoint'te.
+Biçim: \`- YYYY-MM-DD · <proje|genel>: <konu> — sonraki: <adım> [durum]\`. Durum isteğe bağlı: \`bekliyor\` (varsayılan), \`yanit\` (yanıt bekleniyor), \`hatirlatma-yok\` (kullanıcı açacak; oturum başında gösterilmez). Tarih, son güncelleme günü. Biten konu Kapanan'a tek satırla.
 
 ## Açık
 

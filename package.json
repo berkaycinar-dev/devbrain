@@ -1,0 +1,11 @@
+{
+  "name": "devbrain",
+  "private": true,
+  "description": "Markdown project memory for AI coding agents; dependency-free Node scripts and hooks.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "adapters": "node scripts/adapters.mjs",
+    "audit": "node scripts/audit.mjs"
+  }
+}

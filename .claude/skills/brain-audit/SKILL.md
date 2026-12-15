@@ -12,7 +12,7 @@ Teknik sağlığa değil, yazılanın doğruluğuna bakar: eskimiş durum, çeli
 
 ## 1. Topla
 
-- `node scripts/audit.mjs` çalıştır: tarihsiz ve 7+ gün eski açık konular, projeye bağlı konuların repo durumu, kırık `[[bağlantı]]`, kural biçimi (tarih, `— neden:`, uzunluk), uzun ya da fazla oturum kartı, proje kaydı tutarsızlığı, kartsız kapanmış oturum sayısı. Bunlar mekanik bulgulardır; anlamı sen değerlendirirsin.
+- `node scripts/audit.mjs` çalıştır: tarihsiz ve 7+ gün eski, eyleme açık konular (`[hatirlatma-yok]` olanlar ve etiketsiz "hatırlatma yapma" diyenler eskimiş sayılmaz), projeye bağlı konuların repo durumu (`klasör yok`, `git deposu değil`, `commit yok`, `erişilemedi` ayrı ayrı; "erişilemedi" repo yok demek değildir), kırık `[[bağlantı]]`, kural biçimi (tarih, `— neden:`, uzunluk), uzun ya da fazla oturum kartı, proje kaydı tutarsızlığı, kartsız kapanmış oturum sayısı. Bunlar mekanik bulgulardır; anlamı sen değerlendirirsin.
 - Sonra şunları oku: `Session/Open-Topics.md`, `Session/Last-Session.md`, `10-Me/Rules.md`, açık konuların ve son kartların andığı projelerin `Project.md` dosyaları (özellikle `## Kurallar`, `## Kararlar`, `durum:`). Bütün vault'u tarama.
 
 ## 2. Doğrula
@@ -32,7 +32,7 @@ Her bulgu tek sınıfa girer:
 - **kırık bağlantı**: hedef vault'ta yok.
 - **yanlış yerde**: tek projeye ait kural `Rules.md`'de; ya da `Rules.md`'de uzun ayrıntı duruyor (yeri `Rules-Detail.md`).
 - **kaydedilmemiş**: kullanıcı bu oturumda bir karar ya da düzeltme söylemiş ama hiçbir dosyaya girmemiş.
-- **unutulmuş**: 7+ gün eski, sonraki adımı ya da sahibi belli olmayan açık konu.
+- **unutulmuş**: 7+ gün eski, sonraki adımı ya da sahibi belli olmayan, `hatirlatma-yok` olmayan açık konu. Yapılacak iş listesi hâline gelmiş konu da buraya: görev aracına ya da Checkpoint'e taşınmasını öner.
 - **doğrulanamadı**: karşılaştıracak kaynak yok.
 
 ## 4. Raporla
@@ -43,5 +43,5 @@ Kısa, üç bölüm: **Önerilen düzeltme** (bariz olanlar), **Senin kararın g
 
 - Kullanıcının seçtiği bulguları uygula, gerisine dokunma.
 - Eski bilgiyi sessizce silme: biten açık konu Kapanan'a tek satırla gider; değişen kural tarihiyle güncellenir; çelişkide kullanıcının seçmediği tarafa dokunma.
-- 5'ten fazla oturum kartı varsa eskileri `90-Archive/Sessions.md` en üstüne taşı.
+- 5'ten fazla oturum kartı varsa `node scripts/cards.mjs arsivle` (eskileri `90-Archive/Sessions.md` en üstüne taşır).
 - Düzeltmeden sonra değişen dosyaları tek satırda say. Hiçbir düzeltme onaylanmadıysa hiçbir şey yazma.

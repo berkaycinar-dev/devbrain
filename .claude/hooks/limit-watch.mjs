@@ -3,7 +3,7 @@
 // aştıysa checkpoint'i güncelleme talimatı enjekte eder. Her çağrıda çalıştığı için yalnızca
 // küçük JSON dosyaları okur. Gürültü sınırı: ajan/oturum başına en fazla QUIET_MS'de bir,
 // yüzde bir üst banda (LIMIT_BANDS) geçerse beklemeden.
-import { CHECKPOINT, LIMIT_BANDS, LIMIT_PCT, WINDOW_NAMES, hookInput, peakUsage, readWarn, writeWarn } from "./lib.mjs";
+import { CHECKPOINT, CHECKPOINT_LINE_MAX, LIMIT_BANDS, LIMIT_PCT, WINDOW_NAMES, hookInput, peakUsage, readWarn, writeWarn } from "./lib.mjs";
 
 const QUIET_MS = 5 * 60 * 1000;
 
@@ -21,7 +21,7 @@ try {
       const msg =
         `ACİL: ${WINDOW_NAMES[peak.name] ?? peak.name} kullanım limiti %${Math.round(peak.pct)}. Oturum her an kesilebilir. ` +
         `Şimdi ${CHECKPOINT} dosyasında kendi satırını güncelle (yoksa ekle; sen: ${who}): proje, ne yapıldı, ` +
-        "nerede kalındı, sıradaki adım. Sonra sürdürdüğün işe devam et; uzun yeni iş başlatma.";
+        `nerede kalındı, sıradaki adım (tek satır, en fazla ${CHECKPOINT_LINE_MAX} karakter). Sonra sürdürdüğün işe devam et; uzun yeni iş başlatma.`;
       process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: msg } }));
     }
   }

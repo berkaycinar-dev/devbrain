@@ -3,12 +3,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { CHECKPOINT_LINE_MAX, DEBT_MIN_PROMPTS, DEBT_WORK_TOOLS } from "../../scripts/config.mjs";
 import { ROOT } from "../../scripts/init.mjs";
 
 export const STATE = join(ROOT, ".claude", "state");
 export const LAST_SESSION = join(ROOT, "Session", "Last-Session.md");
-// Bu kadar mesajdan kısa oturumlar kart gerektirmez.
-export const MIN_PROMPTS = 5;
+// Bu kadar mesajdan kısa oturumlar kart gerektirmez (scripts/config.mjs).
+export const MIN_PROMPTS = DEBT_MIN_PROMPTS;
+export { CHECKPOINT_LINE_MAX };
 
 export function hookInput() {
   if (process.stdin.isTTY) return {};
@@ -77,9 +79,29 @@ export function takeDebts() {
   return out.filter(Boolean);
 }
 
-export function writeDebt(text) {
+// Oturum başına tek borç dosyası: aynı oturum (resume sonrası) tekrar kapanırsa üzerine yazılır, çoğalmaz.
+export function writeDebt(text, sessionId) {
   mkdirSync(STATE, { recursive: true });
-  writeFileSync(join(STATE, `debt-${Date.now()}.txt`), text, "utf8");
+  const f = stateFile(sessionId, "debt")?.replace(/\.json$/, ".txt") ?? join(STATE, `debt-${Date.now()}.txt`);
+  writeFileSync(f, text, "utf8");
+}
+
+// Oturumda iş yapıldı mı? true/false; transcript okunamazsa null (bilinmiyor).
+// İş sinyali: dosya yazan ya da ajan başlatan araç çağrısı, git commit/push/merge çalıştıran kabuk komutu,
+// ya da oturum içinde güncellenen Checkpoint. Saf sohbet ve araştırma (Read, Grep, Web…) iş sayılmaz.
+export function workSignal({ transcriptPath, start }) {
+  if (mtime(CHECKPOINT) > start) return true;
+  if (!transcriptPath || !existsSync(transcriptPath)) return null;
+  let t;
+  try {
+    t = readFileSync(transcriptPath, "utf8");
+  } catch {
+    return null;
+  }
+  const tools = DEBT_WORK_TOOLS.join("|");
+  if (new RegExp(`"type":"tool_use"[^{}]*?"name":"(?:${tools})"`).test(t)) return true;
+  if (/"name":"(?:Bash|PowerShell)","input":\{"command":"[^"]*\bgit\b[^"]*\b(?:commit|push|merge)\b/.test(t)) return true;
+  return false;
 }
 
 // Kapanmadan kalmış (çöken, zorla kapatılan) oturumların durum dosyalarını temizler.
@@ -107,19 +129,6 @@ const USAGE_STALE_MS = 15 * 60 * 1000;
 export const WINDOW_NAMES = { five_hour: "5 saatlik", seven_day: "7 günlük", spend_limit: "harcama" };
 const USAGE = join(STATE, "usage.json");
 const LIMIT_HIT = join(STATE, "limit-hit.json");
-
-// Checkpoint'teki iş satırları ("- " ile başlayan, yorum dışı). Boşsa [].
-export function checkpointItems() {
-  try {
-    return readFileSync(CHECKPOINT, "utf8")
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .split("\n")
-      .map((l) => l.trimEnd())
-      .filter((l) => /^\s*- \S/.test(l));
-  } catch {
-    return [];
-  }
-}
 
 function readJson(f) {
   try {
