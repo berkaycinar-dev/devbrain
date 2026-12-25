@@ -1,40 +1,40 @@
 ---
-proje: <slug>
-kaynak: <github.com/sahip/repo, yoksa boş>
-yol: <projenin mutlak klasör yolu; beyinden yönetim için>
-durum: aktif | tamamlandi | birakildi | ogrenme
-tur: web-app | api | extension | otomasyon | site | masaustu | diger
-tarih: <ilk commit> → <son commit>
-etiketler: []
+project: <slug>
+source: <github.com/owner/repo, empty if none>
+path: <absolute folder path of the project; used to manage it from the brain>
+status: active | done | dropped | learning
+type: web-app | api | extension | automation | site | desktop | engine | other
+dates: <first commit> → <last commit>
+tags: []
 ---
 
-# <Proje adı>
+# <Project name>
 
-## Ne ve neden
-<1-3 cümle: ne yapıyor, hangi problemi çözüyor, neden başlandı>
+## What and why
+<1-3 sentences: what it does, which problem it solves, why it was started>
 
 ## Stack
 - Frontend:
 - Backend:
-- Veri:
-- Deploy/Altyapı:
-- Test/Kalite:
-- AI/Araç:
+- Data:
+- Deployment/Infrastructure:
+- Tests/Quality:
+- AI/Tools:
 
-## Mimari
-<klasör yapısı, katmanlar, önemli akış; kısa>
+## Architecture
+<folder layout, layers, the important flow; short>
 
-## Kararlar
-- YYYY-MM-DD: <karar> — neden: <gerekçe>
+## Decisions
+- YYYY-MM-DD: <decision> — why: <reason>
 
-## İyi çalışanlar
+## What worked
 -
 
-## Sorunlar ve dersler
+## Problems and lessons
 -
 
-## Kurallar
-<!-- - YYYY-MM-DD: <kural> — neden: <tek cümle> -->
+## Rules
+<!-- - YYYY-MM-DD: <rule> — why: <one sentence> -->
 
-## Tekrar kullanılabilir desenler
+## Reusable patterns
 - [[40-Patterns/...]]

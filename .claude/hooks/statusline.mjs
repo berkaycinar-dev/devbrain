@@ -1,27 +1,24 @@
-// Statusline: kullanım limiti yüzdesini .claude/state/usage.json'a yazar (prompt-count ve
-// limit-watch uyarıları bunu okur; eşik lib.mjs LIMIT_PCT) ve kısa bir durum satırı basar.
-// settings.json refreshInterval ana oturum boştayken (ajanlar çalışırken) de yenilenmesini sağlar.
-// rate_limits yalnızca claude.ai abonelerinde ve oturumun ilk API yanıtından sonra gelir; yoksa sadece satır basılır.
-import { LIMIT_PCT, hookInput, writeUsage } from "./lib.mjs";
+// Statusline: shows the model and the context and usage-limit percentages on one short line.
+// rate_limits is only sent to claude.ai subscribers, after the first API reply of the session.
+import { hookInput } from "./lib.mjs";
+import { msg } from "../../scripts/i18n.mjs";
 
 let line = "";
 try {
+  const t = msg().hooks;
   const d = hookInput();
-  if (d.rate_limits) writeUsage(d.rate_limits);
   const pct = (v) => (Number.isFinite(Number(v)) ? `${Math.round(Number(v))}%` : null);
   const parts = [];
   if (d.model?.display_name) parts.push(`[${d.model.display_name}]`);
   const ctx = pct(d.context_window?.used_percentage);
-  if (ctx) parts.push(`bağlam ${ctx}`);
+  if (ctx) parts.push(`${t.statusContext} ${ctx}`);
   const r = d.rate_limits ?? {};
   const five = pct(r.five_hour?.used_percentage);
   const week = pct(r.seven_day?.used_percentage);
-  if (five) parts.push(`5s ${five}`);
-  if (week) parts.push(`7g ${week}`);
-  const peak = Math.max(...["five_hour", "seven_day", "spend_limit"].map((k) => Number(r[k]?.used_percentage) || 0));
-  if (peak >= LIMIT_PCT) parts.push("ACİL: limit dolmak üzere, checkpoint");
+  if (five) parts.push(`${t.statusFive} ${five}`);
+  if (week) parts.push(`${t.statusWeek} ${week}`);
   line = parts.join(" · ");
 } catch {
-  /* statusline hatası oturumu etkilemez */
+  /* a statusline error does not affect the session */
 }
 process.stdout.write(line + "\n");

@@ -1,41 +1,32 @@
-// Beyin klasöründen yönetilen projeler: yol kaydı, izin ve durum özeti.
-//   node scripts/project.mjs bagla <slug> <yol>   Project.md'ye yol yazar, klasörü Claude'un erişimine ekler
-//   node scripts/project.mjs ayir <slug>          erişimi kaldırır (Project.md'deki yol kalır)
-//   node scripts/project.mjs durum [--json]       aktif projelerin yolu ve git özeti
-// Erişim listesi .claude/settings.local.json'da tutulur (kişisel, git dışı).
+// Projects managed from the brain folder: recorded path, access and a status summary.
+//   node scripts/project.mjs link <slug> <path>   writes the path to Project.md, gives Claude access to the folder
+//   node scripts/project.mjs unlink <slug>        removes the access (the path stays in Project.md)
+//   node scripts/project.mjs status [--json]      path and git summary of the active projects
+// The access list lives in .claude/settings.local.json (personal, git-ignored).
+// The old Turkish names still work: commands bagla, ayir, durum; frontmatter keys proje, yol, durum: aktif.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOT } from "./init.mjs";
+import { KEYS, ROOT, field, frontmatter, isValue, msg } from "./i18n.mjs";
 
 const PROJ = join(ROOT, "30-Projects");
 const LOCAL = join(ROOT, ".claude", "settings.local.json");
 const norm = (p) => resolve(p).replace(/\\/g, "/");
 
-function frontmatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---/);
-  const fm = {};
-  if (m) for (const line of m[1].split("\n")) {
-    const i = line.indexOf(":");
-    if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  return fm;
-}
-
-// "C:\a\b (not) + C:\c" → ["C:/a/b", "C:/c"]
-export function parseYol(v) {
+// "C:\a\b (note) + C:\c" → ["C:/a/b", "C:/c"]
+export function parsePaths(v) {
   if (!v) return [];
   return v.split(" + ").map((s) => s.replace(/\s*\(.*$/, "").trim()).filter((s) => /^([a-zA-Z]:[\\/]|\/)/.test(s)).map(norm);
 }
 
-export function projeler() {
+export function projects() {
   if (!existsSync(PROJ)) return [];
   return readdirSync(PROJ, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(PROJ, d.name, "Project.md")))
     .map((d) => {
       const fm = frontmatter(readFileSync(join(PROJ, d.name, "Project.md"), "utf8").replace(/\r\n/g, "\n"));
-      return { slug: d.name, durum: fm.durum || "", yollar: parseYol(fm.yol) };
+      return { slug: d.name, active: isValue(field(fm, "status"), "active"), engine: isValue(field(fm, "type"), "engine"), paths: parsePaths(field(fm, "path")) };
     });
 }
 
@@ -47,46 +38,40 @@ function git(cwd, args) {
   }
 }
 
-// git hatasını sınıflar: "git deposu değil" ile "erişilemedi" ayrı şeylerdir (izin, sahiplik, zaman aşımı).
+// Classifies a git error: "not a repository" and "unreachable" (permission, ownership, timeout) are different things.
 export function classifyGitError(e) {
-  if (e?.code === "ENOENT") return "git-kurulu-degil";
-  if (e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM") return "erisilemedi";
+  if (e?.code === "ENOENT") return "no-git";
+  if (e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM") return "unreachable";
   const msg = String(e?.stderr || e?.message || "").toLowerCase();
-  if (/not a git repository/.test(msg)) return "git-deposu-degil";
-  if (/does not have any commits|unknown revision|ambiguous argument .?head/.test(msg)) return "commit-yok";
-  return "erisilemedi";
+  if (/not a git repository/.test(msg)) return "not-a-repo";
+  if (/does not have any commits|unknown revision|ambiguous argument .?head/.test(msg)) return "no-commits";
+  return "unreachable";
 }
 
-// { tur: "repo" | "klasor-yok" | "git-deposu-degil" | "commit-yok" | "erisilemedi" | "git-kurulu-degil", branch? }
-export function gitDurum(yol) {
-  if (!existsSync(yol)) return { tur: "klasor-yok" };
+// { kind: "repo" | "no-folder" | "not-a-repo" | "no-commits" | "unreachable" | "no-git", branch? }
+export function gitState(path) {
+  if (!existsSync(path)) return { kind: "no-folder" };
   try {
-    const out = execFileSync("git", ["-C", yol, "rev-parse", "--abbrev-ref", "HEAD"], {
+    const out = execFileSync("git", ["-C", path, "rev-parse", "--abbrev-ref", "HEAD"], {
       encoding: "utf8",
       timeout: 1500,
       stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, LC_ALL: "C" }, // git translates its errors; the classification reads English
     }).trim();
-    return { tur: "repo", branch: out };
+    return { kind: "repo", branch: out };
   } catch (e) {
-    return { tur: classifyGitError(e) };
+    return { kind: classifyGitError(e) };
   }
 }
 
-const GIT_ETIKET = {
-  "klasor-yok": "klasör yok",
-  "git-deposu-degil": "git deposu değil",
-  "commit-yok": "git deposu, commit yok",
-  erisilemedi: "erişilemedi (izin, sahiplik ya da zaman aşımı)",
-  "git-kurulu-degil": "git kurulu değil",
-};
-
-export function ozet(yol) {
-  const d = gitDurum(yol);
-  if (d.tur !== "repo") return GIT_ETIKET[d.tur] ?? d.tur;
-  const branch = d.branch;
-  const son = git(yol, ["log", "-1", "--format=%cs %s"]) || "commit yok";
-  const kirli = (git(yol, ["status", "--porcelain"]) || "").split("\n").filter(Boolean).length;
-  return `${branch} · son: ${son.slice(0, 80)}${kirli ? ` · ${kirli} değişiklik commit'lenmedi` : ""}`;
+// { text, dirty }: one-line summary and number of uncommitted changes
+export function summary(path) {
+  const m = msg();
+  const s = gitState(path);
+  if (s.kind !== "repo") return { text: m.cli.git[s.kind], dirty: 0 };
+  const last = git(path, ["log", "-1", "--format=%cs %s"]) || m.cli.git["no-commits"];
+  const dirty = (git(path, ["status", "--porcelain"]) || "").split("\n").filter(Boolean).length;
+  return { text: `${s.branch} · ${m.cli.lastCommit}: ${last.slice(0, 80)}${dirty ? ` · ${m.context.uncommitted(dirty)}` : ""}`, dirty };
 }
 
 function readLocal() {
@@ -94,7 +79,7 @@ function readLocal() {
   try {
     return JSON.parse(readFileSync(LOCAL, "utf8"));
   } catch {
-    throw new Error(".claude/settings.local.json okunamadı (geçersiz JSON). Elle düzelt, sonra tekrar dene.");
+    throw new Error(msg().cli.badLocalSettings);
   }
 }
 
@@ -107,57 +92,80 @@ function setDirs(fn) {
   writeFileSync(LOCAL, JSON.stringify(s, null, 2) + "\n", "utf8");
 }
 
-function bagla(slug, yolArg) {
-  if (!slug || !yolArg) throw new Error("kullanım: bagla <slug> <yol>");
-  if (!isAbsolute(yolArg)) throw new Error("yol mutlak olmalı (ör. /home/kullanici/proje ya da C:\\projeler\\proje)");
-  const yol = norm(yolArg);
-  const rel = relative(ROOT, yol);
-  if (!rel.startsWith("..") && !isAbsolute(rel)) throw new Error("proje klasörü beyin klasörünün içinde olamaz");
-  if (!existsSync(yol)) throw new Error(`klasör yok: ${yol}`);
+// Adds the path to the frontmatter, under the key the file already uses.
+export function addPath(text, path) {
+  const t = text.replace(/\r\n/g, "\n");
+  const fm = t.match(/^---\n([\s\S]*?)\n---/);
+  if (!fm) return `---\npath: ${path}\n---\n\n${t}`;
+  const old = field(frontmatter(t), "path");
+  const line = new RegExp(`^(${KEYS.path.join("|")}):.*$`, "m");
+  if (parsePaths(old).includes(path)) return t;
+  // A template placeholder ("<absolute path…>") is replaced, a real path is kept.
+  const value = parsePaths(old).length ? `${old} + ${path}` : path;
+  const body = line.test(fm[1]) ? fm[1].replace(line, (_, k) => `${k}: ${value}`) : `${fm[1]}\npath: ${value}`;
+  return `---\n${body}\n---${t.slice(fm[0].length)}`;
+}
+
+function link(slug, pathArg) {
+  const t = msg().cli;
+  if (!slug || !pathArg) throw new Error(t.linkUsage);
+  if (!isAbsolute(pathArg)) throw new Error(t.pathAbsolute);
+  const path = norm(pathArg);
+  const rel = relative(ROOT, path);
+  if (!rel.startsWith("..") && !isAbsolute(rel)) throw new Error(t.pathInside);
+  if (!existsSync(path)) throw new Error(t.pathMissing(path));
 
   const md = join(PROJ, slug, "Project.md");
   if (existsSync(md)) {
-    let t = readFileSync(md, "utf8").replace(/\r\n/g, "\n");
-    const fm = frontmatter(t);
-    if (!parseYol(fm.yol).includes(yol)) {
-      t = /^yol:.*$/m.test(t.split("\n---")[0])
-        ? t.replace(/^yol:.*$/m, fm.yol ? `yol: ${fm.yol} + ${yol}` : `yol: ${yol}`)
-        : t.replace(/^(proje:.*)$/m, `$1\nyol: ${yol}`);
-      writeFileSync(md, t, "utf8");
-    }
+    const before = readFileSync(md, "utf8").replace(/\r\n/g, "\n");
+    const after = addPath(before, path);
+    if (after !== before) writeFileSync(md, after, "utf8");
   } else {
-    console.log(`uyarı: 30-Projects/${slug}/Project.md yok, yalnızca erişim eklendi`);
+    console.log(t.noProjectFile(slug));
   }
-  setDirs((d) => [...d, yol]);
-  console.log(`bağlandı: ${slug} → ${yol}`);
+  setDirs((d) => [...d, path]);
+  console.log(t.linked(slug, path));
 }
 
-function ayir(slug) {
-  const p = projeler().find((x) => x.slug === slug);
-  if (!p) throw new Error(`proje bulunamadı: ${slug}`);
-  setDirs((d) => d.filter((x) => !p.yollar.includes(x)));
-  console.log(`erişim kaldırıldı: ${slug}`);
+function unlink(slug) {
+  const t = msg().cli;
+  if (!slug) throw new Error(t.unlinkUsage);
+  const p = projects().find((x) => x.slug === slug);
+  if (!p) throw new Error(t.projectNotFound(slug));
+  setDirs((d) => d.filter((x) => !p.paths.includes(x)));
+  console.log(t.unlinked(slug));
 }
 
-export function durum() {
-  const izinli = new Set((readLocal().permissions?.additionalDirectories ?? []).map(norm));
-  return projeler()
-    .filter((p) => p.yollar.length && /^aktif/.test(p.durum))
-    .map((p) => ({ slug: p.slug, yollar: p.yollar.map((y) => ({ yol: y, bagli: izinli.has(y), ozet: ozet(y) })) }));
+export function status() {
+  const allowed = new Set((readLocal().permissions?.additionalDirectories ?? []).map(norm));
+  return projects()
+    .filter((p) => p.paths.length && p.active)
+    .map((p) => ({
+      slug: p.slug,
+      paths: p.paths.map((path) => {
+        const s = summary(path);
+        return { path, linked: allowed.has(path), summary: s.text, dirty: s.dirty };
+      }),
+    }));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [cmd, a, b] = process.argv.slice(2);
+  const t = msg().cli;
   try {
-    if (cmd === "bagla") bagla(a, b);
-    else if (cmd === "ayir") ayir(a);
-    else if (cmd === "durum") {
-      const d = durum();
-      if (process.argv.includes("--json")) console.log(JSON.stringify(d, null, 2));
-      else for (const p of d) for (const y of p.yollar) console.log(`${p.slug}${y.bagli ? "" : " (bağlı değil)"} · ${y.yol} · ${y.ozet}`);
-    } else console.log("komutlar: bagla <slug> <yol> · ayir <slug> · durum [--json]");
+    if (cmd === "link" || cmd === "bagla") link(a, b);
+    else if (cmd === "unlink" || cmd === "ayir") unlink(a);
+    else if (cmd === "status" || cmd === "durum") {
+      const s = status();
+      if (process.argv.includes("--json")) console.log(JSON.stringify(s, null, 2));
+      else if (!s.length) console.log(t.noProjects);
+      else for (const p of s) for (const y of p.paths) console.log(`${p.slug}${y.linked ? "" : ` (${t.notLinked})`} · ${y.path} · ${y.summary}`);
+    } else {
+      console.log(`${t.commands}: ${t.projectUsage}`);
+      if (cmd) process.exit(1);
+    }
   } catch (e) {
-    console.error("hata: " + e.message);
+    console.error(`${t.error}: ${e.message}`);
     process.exit(1);
   }
 }

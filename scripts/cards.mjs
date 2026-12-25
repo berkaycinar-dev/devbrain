@@ -1,18 +1,18 @@
-// Oturum kartları (Session/Last-Session.md): ayrıştırma ve arşivleme.
-//   node scripts/cards.mjs durum              kart sayısı, uzun kartlar (salt okunur)
-//   node scripts/cards.mjs arsivle [--dry]    son CARDS_KEEP kart dışındakileri 90-Archive/Sessions.md en üstüne taşır
-// brain skill'inin oturum kapanışı `arsivle`yi çağırır; audit.mjs yalnızca raporlar.
+// Session cards (Session/Last-Session.md): parsing and archiving.
+//   node scripts/cards.mjs status             card count, long cards (read-only)
+//   node scripts/cards.mjs archive [--dry]    moves all but the latest CARDS_KEEP cards to the top of 90-Archive/Sessions.md
+// The brain skill calls `archive` when a session is closed; audit.mjs only reports.
+// The old Turkish command names (durum, arsivle) still work.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CARDS_KEEP, CARD_MAX_CHARS } from "./config.mjs";
-import { ROOT } from "./init.mjs";
+import { RE, ROOT, msg } from "./i18n.mjs";
 
 export const LAST_SESSION_REL = "Session/Last-Session.md";
 export const ARCHIVE_REL = "90-Archive/Sessions.md";
-const MARK = "<!-- KARTLAR -->";
 
-// Metni kart öncesi (başlık, açıklama, işaret) ve kartlara ayırır. Kart "## " ile başlar.
+// Splits the text into the part before the cards (title, note, marker) and the cards. A card starts with "## ".
 export function splitCards(text) {
   const t = (text ?? "").replace(/\r\n/g, "\n");
   const i = t.search(/^## /m);
@@ -39,7 +39,7 @@ export function cardReport(text, { keep = CARDS_KEEP, max = CARD_MAX_CHARS } = {
   };
 }
 
-// Saf fonksiyon: yeni Last-Session ve arşiv metnini döndürür.
+// Pure function: returns the new Last-Session and archive texts.
 export function archiveCards(lastText, archiveText, keep = CARDS_KEEP) {
   const { head, cards } = splitCards(lastText);
   if (cards.length <= keep) return { moved: [], last: lastText, archive: archiveText };
@@ -49,12 +49,14 @@ export function archiveCards(lastText, archiveText, keep = CARDS_KEEP) {
   const block = move.join("\n\n");
   let archive;
   if (!archiveText || !archiveText.trim()) {
-    archive = `# Arşivlenen oturum kartları\n\n${MARK}\n${block}\n`;
+    const m = msg();
+    archive = `# ${m.cli.cardsArchiveTitle}\n\n<!-- ${m.terms.cardsMark} -->\n${block}\n`;
   } else {
     const a = archiveText.replace(/\r\n/g, "\n");
-    if (a.includes(MARK)) archive = a.replace(MARK, `${MARK}\n${block}\n`);
+    const mark = a.match(RE.cardsMark)?.[0];
+    if (mark) archive = a.replace(mark, () => `${mark}\n${block}\n`);
     else {
-      // İşaret yoksa ilk kartın (ya da dosya sonunun) önüne: en yeni en üstte.
+      // No marker: put them before the first card (or at the end of the file), newest on top.
       const j = a.search(/^## /m);
       archive = j < 0 ? a.trimEnd() + "\n\n" + block + "\n" : a.slice(0, j) + block + "\n\n" + a.slice(j);
     }
@@ -64,23 +66,25 @@ export function archiveCards(lastText, archiveText, keep = CARDS_KEEP) {
 
 function cli() {
   const [cmd] = process.argv.slice(2);
+  const dry = process.argv.includes("--dry");
+  const t = msg().cli;
   const lastPath = join(ROOT, LAST_SESSION_REL);
   const archPath = join(ROOT, ARCHIVE_REL);
   const last = existsSync(lastPath) ? readFileSync(lastPath, "utf8") : "";
-  if (cmd === "durum") {
+  if (cmd === "status" || cmd === "durum") {
     console.log(JSON.stringify(cardReport(last), null, 2));
-  } else if (cmd === "arsivle") {
+  } else if (cmd === "archive" || cmd === "arsivle") {
     const arch = existsSync(archPath) ? readFileSync(archPath, "utf8") : "";
     const r = archiveCards(last, arch);
-    if (!r.moved.length) return console.log(`Arşivlenecek kart yok (${CARDS_KEEP} ya da daha az).`);
-    if (!process.argv.includes("--dry")) {
+    if (!r.moved.length) return console.log(t.cardsNone(CARDS_KEEP));
+    if (!dry) {
       mkdirSync(dirname(archPath), { recursive: true });
       writeFileSync(archPath, r.archive, "utf8");
       writeFileSync(lastPath, r.last, "utf8");
     }
-    console.log(`${process.argv.includes("--dry") ? "(deneme) " : ""}${ARCHIVE_REL}'ye taşındı: ${r.moved.length} kart\n- ${r.moved.join("\n- ")}`);
+    console.log(`${dry ? `${t.dry} ` : ""}${t.cardsMoved(ARCHIVE_REL, r.moved.length)}\n- ${r.moved.join("\n- ")}`);
   } else {
-    console.log("komutlar: durum · arsivle [--dry]");
+    console.log(`${t.commands}: status · archive [--dry]`);
     process.exit(1);
   }
 }

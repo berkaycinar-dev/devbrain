@@ -1,21 +1,23 @@
 @AGENTS.md
 
-# Claude Code eki
+# Claude Code addendum
 
-Çekirdek talimat yukarıdaki `AGENTS.md`'dir (istemciden bağımsız). Bu bölüm yalnızca Claude Code'a özgü mekanizmaları anlatır; `AGENTS.md` → "Claude Code dışındaki istemciler" bölümü burada geçerli değildir.
+The core instructions are in `AGENTS.md` above (client-neutral). This part only describes mechanisms specific to Claude Code; the section "Clients other than Claude Code" in `AGENTS.md` does not apply here.
 
-## Hook'lar
+## Hooks
 
-- **SessionStart** `scripts/context.mjs` özetini bağlama ekler (`node scripts/context.mjs` elle çalıştırmaya gerek yok).
-- **Hafıza borcu:** iş yapılmış (dosya yazan araç, ajan, git commit ya da Checkpoint güncellemesi) ve 5+ mesajlık bir oturum kart yazılmadan biterse sonraki oturum başında "HAFIZA BORCU" çıkar. Saf sohbet ve araştırma borç sayılmaz.
-- **ACİL:** Hook "ACİL" derse (kullanım limiti ≥%90; kullanıcı mesajında ve araç çağrısından sonra, ajanlarda da) önce checkpoint'i güncelle, uzun yeni iş başlatma.
+Hook messages appear in the vault's language; the English forms are used here.
 
-## Çalışma düzeni: arka plan ajanları
+- **SessionStart** adds the session summary to the context; do not run `node scripts/context.mjs` by hand.
+- **Rules (PreToolUse):** the first time a project or topic is touched, the call stops once and the rules for that work are shown. This is not an error: check that the work follows them and repeat the same call. Project rules (for an engine also the brand page) are added to agent prompts automatically; do not copy them by hand. File changes made inside a script you run are not visible to the hook; open the rules yourself in that case.
+- **Dates (UserPromptSubmit):** if a session stays open for days, upcoming dates arrive once a day.
+- **Memory debt (SessionEnd):** if a session of 5+ messages in which work was done ends without a card, the next one starts with "MEMORY DEBT". Pure chat and research do not count.
 
-Önerilen varsayılan; `setup` sırasında sorulur, cevap `10-Me/Rules.md`'ye kural olarak yazılır. Rules.md'de aksi bir kural yoksa bu düzen uygulanır. Kullanıcı ana oturumu seçtiyse görevler ana oturumda yapılır; checkpoint protokolü her iki durumda da geçerlidir.
+## Background agents
 
-- **Devret:** Proje görevleri (kod yazma, kurulum, test, analiz gibi çok adımlı işler) ana oturumda yapılmaz; her biri arka plan ajanına verilir (Agent, `run_in_background`). Ana oturum sohbet ve koordinasyon için boş kalır. Başlatırken `Session/Checkpoint.md`'ye satır ekle.
-- **Ajan checkpoint'i:** Ajan prompt'una şunu ekle: "önemli adımda ve ACİL uyarısı gelince `<vault>/Session/Checkpoint.md`'deki kendi satırını güncelle (tek satır, en fazla 300 karakter)" (`<vault>` = bu klasörün mutlak yolu). Ajana yeni iş ya da geri bildirim iletirken (SendMessage) checkpoint satırını da güncelle.
-- **Ana oturumda kalır:** kısa sorular, hafıza dosyası okuma/yazma, koordinasyon.
-- **Sürerken:** Sohbet serbest devam eder. Durum yalnızca sorulunca, karar gerekince ya da iş bitince tek satırla aktarılır.
-- **Bitince:** Ajan raporu gelince sonucu doğrula, kullanıcıya kısa aktar, Checkpoint satırını sil.
+The recommended default; it is asked during `setup` and the answer is written to `10-Me/Rules.md`. Unless a rule there says otherwise, this applies.
+
+- **Hand over:** multi-step project work goes to a background agent (Agent, `run_in_background`); the main session stays free for conversation. When starting one, add a line to `Session/Checkpoint.md` and put this in the prompt: "at important steps update your own line in `<vault>/Session/Checkpoint.md` (one line, at most 300 characters)" (`<vault>` = absolute path of this folder).
+- **Stays in the main session:** short questions, memory files, coordination.
+- **While it runs:** give the status in one line, only when asked, when a decision is needed or when the work is done. When you send the agent new work (SendMessage), update its Checkpoint line too.
+- **When it finishes:** verify the result, pass it on briefly, delete the Checkpoint line.

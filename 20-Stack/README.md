@@ -1,4 +1,4 @@
 # 20-Stack
 
-Tercih edilen teknolojiler: `Frontend.md`, `Backend.md`, `Data-and-Infra.md`, `Tools-and-AI.md`.
-2+ projede görülen seçim **varsayılan** olur; `new-project` skill'i bunları önerir.
+Preferred technologies: `Frontend.md`, `Backend.md`, `Data-and-Infra.md`, `Tools-and-AI.md`.
+A choice seen in 2+ projects becomes a **default**; the `new-project` skill suggests these.

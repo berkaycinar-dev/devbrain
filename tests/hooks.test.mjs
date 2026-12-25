@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { CHECKPOINT_LINE_MAX, DEBT_MIN_PROMPTS } from "../scripts/config.mjs";
+import { DEBT_MIN_PROMPTS } from "../scripts/config.mjs";
 import { makeVault, run, tempDir } from "./helpers.mjs";
 
 const debts = (root) => {
@@ -13,11 +13,11 @@ const debts = (root) => {
   }
 };
 
-// Başlangıç dosyaları önce oluşur (gerçekte zaten vardır), sonra oturum başlar ve mesajlar sayılır.
+// Starter files are created first (in real use they exist already), then the session starts and messages are counted.
 function session(root, id, prompts = DEBT_MIN_PROMPTS) {
   run("scripts/init.mjs", { root });
   const t = Date.now() + 50;
-  while (Date.now() < t); // mtime'ların oturum başlangıcından önce kalması için
+  while (Date.now() < t); // so that the mtimes are older than the session start
   run(".claude/hooks/session-start.mjs", { root, input: JSON.stringify({ session_id: id, source: "startup" }) });
   for (let i = 0; i < prompts; i++) run(".claude/hooks/prompt-count.mjs", { root, input: JSON.stringify({ session_id: id }) });
 }
@@ -29,7 +29,7 @@ function transcript(lines) {
 }
 const toolUse = (name, input = {}) => ({ type: "assistant", message: { content: [{ type: "tool_use", id: "toolu_1", name, input }] } });
 
-test("hafıza borcu: saf sohbet/araştırma oturumu borç bırakmaz", () => {
+test("memory debt: pure chat or research leaves none", () => {
   const root = makeVault({});
   session(root, "s1");
   const tp = transcript([toolUse("Read", { file_path: "x" }), toolUse("Grep", { pattern: "y" })]);
@@ -37,19 +37,19 @@ test("hafıza borcu: saf sohbet/araştırma oturumu borç bırakmaz", () => {
   assert.equal(debts(root).length, 0);
 });
 
-test("hafıza borcu: dosya yazan oturum borç bırakır, aynı oturum çoğaltmaz", () => {
+test("memory debt: a session that wrote files leaves one, and only one", () => {
   const root = makeVault({});
   session(root, "s2");
   const tp = transcript([toolUse("Edit", { file_path: "a" })]);
   run(".claude/hooks/session-end.mjs", { root, input: JSON.stringify({ session_id: "s2", transcript_path: tp }) });
   assert.equal(debts(root).length, 1);
-  // Aynı oturum (ör. resume sonrası, araya SessionStart girmeden) tekrar kapanır: dosya çoğalmaz.
+  // The same session closes again (e.g. after a resume, without a SessionStart in between): no second file.
   for (let i = 0; i < DEBT_MIN_PROMPTS; i++) run(".claude/hooks/prompt-count.mjs", { root, input: JSON.stringify({ session_id: "s2" }) });
   run(".claude/hooks/session-end.mjs", { root, input: JSON.stringify({ session_id: "s2", transcript_path: tp }) });
   assert.equal(debts(root).length, 1);
 });
 
-test("hafıza borcu: git commit çalıştıran kabuk komutu iş sayılır; kısa oturum sayılmaz", () => {
+test("memory debt: a shell command with git commit counts as work; a short session does not", () => {
   const root = makeVault({});
   session(root, "s3");
   const tp = transcript([toolUse("Bash", { command: "git -C /x commit -m y" })]);
@@ -61,35 +61,32 @@ test("hafıza borcu: git commit çalıştıran kabuk komutu iş sayılır; kısa
   assert.equal(debts(root2).length, 0);
 });
 
-test("hafıza borcu: transcript yoksa eski davranış (yalnız mesaj sayısı)", () => {
+test("memory debt: without a transcript only the message count decides", () => {
   const root = makeVault({});
   session(root, "s5");
   run(".claude/hooks/session-end.mjs", { root, input: JSON.stringify({ session_id: "s5" }) });
   assert.equal(debts(root).length, 1);
 });
 
-test("limit uyarıları geçerli JSON ve satır sınırını söyler", () => {
+test("close to the usage limit nothing is added to messages; the statusline only shows the number", () => {
   const root = makeVault({});
-  mkdirSync(join(root, ".claude", "state"), { recursive: true });
-  const resets = Math.floor(Date.now() / 1000) + 3600;
-  writeFileSync(join(root, ".claude", "state", "usage.json"), JSON.stringify({ at: Date.now(), windows: { five_hour: { pct: 95, resets } } }));
-  for (const [hook, event] of [
-    [".claude/hooks/prompt-count.mjs", "UserPromptSubmit"],
-    [".claude/hooks/limit-watch.mjs", "PostToolUse"],
-  ]) {
-    const r = run(hook, { root, input: JSON.stringify({ session_id: "u1" }) });
-    assert.equal(r.code, 0, r.stderr);
-    const o = JSON.parse(r.stdout).hookSpecificOutput;
-    assert.equal(o.hookEventName, event);
-    assert.match(o.additionalContext, /^ACİL/);
-    assert.ok(o.additionalContext.includes(`${CHECKPOINT_LINE_MAX} karakter`));
-  }
+  const input = JSON.stringify({ session_id: "u1", rate_limits: { five_hour: { used_percentage: 95 } } });
+  assert.equal(run(".claude/hooks/statusline.mjs", { root, input }).stdout, "5h 95%\n");
+  assert.equal(run(".claude/hooks/prompt-count.mjs", { root, input }).stdout, "");
 });
 
-test("hook'lar bozuk girdide çökmez", () => {
+test("a session cut off by the usage limit is reported once by the next one", () => {
+  const root = makeVault({ "10-Me/Profile.md": "---\nlang: en\n---\n# Profile\n" });
+  run(".claude/hooks/limit-hit.mjs", { root, input: JSON.stringify({ session_id: "l1", error: "rate_limit" }) });
+  const start = (session_id) => run(".claude/hooks/session-start.mjs", { root, input: JSON.stringify({ session_id, source: "startup" }) }).stdout;
+  assert.match(start("l2"), /cut off by the usage limit/);
+  assert.doesNotMatch(start("l3"), /cut off by the usage limit/);
+});
+
+test("hooks do not crash on broken input", () => {
   const root = makeVault({});
-  for (const h of ["session-start", "session-end", "prompt-count", "limit-watch", "limit-hit", "statusline"]) {
-    const r = run(`.claude/hooks/${h}.mjs`, { root, input: "{bozuk json" });
+  for (const h of ["session-start", "session-end", "prompt-count", "project-rules", "limit-hit", "statusline"]) {
+    const r = run(`.claude/hooks/${h}.mjs`, { root, input: "{broken json" });
     assert.equal(r.code, 0, `${h}: ${r.stderr}`);
   }
 });

@@ -1,3 +1,3 @@
 # 60-Lessons
 
-Hatalar, yeniden yazılanlar ve öğrenilenler: `Lessons.md`.
+Mistakes, rewrites and what was learned: `Lessons.md`.

@@ -1,0 +1,63 @@
+**🌐 Dil:** [English](reference.md) | Türkçe · [← README](../README.tr.md)
+
+# Başvuru
+
+## Senin dosyaların
+
+Açıp düzenleyebileceğin düz Markdown. Hafıza bunlardır, başka kopyası yoktur. Başlıkları koru; script'ler onları arar. Gezinmek için [Obsidian](https://obsidian.md) uygundur ama gerekmez.
+
+| Klasör | İçerik |
+|---|---|
+| `00-Inbox/` | Ham fikirler |
+| `10-Me/` | Profil, çalışma tarzı, zevk, kurallar |
+| `20-Stack/` | Tercih ettiğin teknolojiler ve nedenleri |
+| `30-Projects/<ad>/` | `Project.md`: amaç, yol, kararlar, kurallar, dersler. Proje bir marka için çalışıyorsa `Brand.md`. |
+| `40-Patterns/` | Tekrar kullandığın çözümler |
+| `50-Playbook/` | Yeni projede genelde izlediğin adımlar |
+| `60-Lessons/` | Hatalar ve öğrettikleri |
+| `90-Archive/` | Biten projeler, eski oturum kartları, kuralların önceki hâlleri |
+| `Session/` | Oturumlar arası devir ([ayrıntı](usage.tr.md#iş-nerede-izlenir)) |
+
+**Kanıt:** her iddia kaynağını yazar: `(kanıt: [[proje-a]])`, `(beyan)`, `(gözlem)` ya da `(çıkarım?)`. İki ya da daha çok projede görülen seçim varsayılandır; bir kez görülen yalnızca "denendi" sayılır. Ekip projelerinde yalnızca senin commit'lerin dikkate alınır.
+
+## Sistem dosyaları
+
+| Yol | Görevi |
+|---|---|
+| `AGENTS.md`, `CLAUDE.md` | Asistana talimatlar (ortak çekirdek, Claude Code eki); İngilizcedir |
+| `.claude/skills/` | Yapabildikleri: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit` |
+| `.claude/hooks/` | Özeti yükler, kuralları gösterir, mesajları sayar, kapanmamış oturumu not eder |
+| `.agents/skills/` | Başka istemciler için skill yönlendirmeleri |
+| `scripts/` | Aşağıdaki komutlar; ayarlar `config.mjs`, diller `locales/` içinde |
+| `Templates/`, `tests/` | Sayfa şablonları; testler |
+
+## Komutlar
+
+Bunları asistan senin yerine çalıştırır, istersen sen de çalıştırabilirsin:
+
+```sh
+node scripts/doctor.mjs                              # kurulumu kontrol et
+node scripts/context.mjs                             # oturum başı özetini göster
+node scripts/project.mjs link <ad> <mutlak-yol>      # proje klasörüne erişim ver
+node scripts/project.mjs unlink <ad>                 # erişimi kaldır
+node scripts/project.mjs status                      # aktif projelerin git özeti
+node scripts/audit.mjs                               # hafızanın mekanik kontrolü
+node scripts/cards.mjs archive                       # eski oturum kartlarını arşive taşı
+node scripts/init.mjs --lang <dil>                   # vault dili: en, tr
+```
+
+Eski Türkçe komutlar (`bagla`, `ayir`, `durum`, `arsivle`, `temizle`, `--istemci`, `--kaldir`) çalışmaya devam eder.
+
+## Ayarlar
+
+Özetin boyutu, oturum kartı sayısı, 3 günlük raf ve hatırlatma aralığı gibi sınırlar `scripts/config.mjs` içinde, açıklamalarıyla durur.
+
+## Yedekleme
+
+Yukarıdaki klasörler ve `Session/`, içlerindeki `README.md` dışında git'e girmez. `.claude/settings.local.json` (proje yolları) ve `.claude/state/` da girmez.
+
+Hafızanı yedeklemek için, bu sırayla:
+
+1. Kendi **özel** reponu aç.
+2. Klonu ona yönlendir: `git remote set-url origin <özel-repon>`
+3. `.gitignore`'daki "Personal content" bloğunu sil. Bundan sonra push profilini de içerir.

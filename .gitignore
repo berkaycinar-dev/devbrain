@@ -1,7 +1,7 @@
-# ── Kişisel içerik ────────────────────────────────────────────
-# Bu klasörler SENİN beynin. Varsayılan olarak paylaşılmaz; sadece
-# her klasördeki README.md repoda kalır.
-# Beynini kendi ÖZEL reponda yedeklemek istersen bu bloğu sil.
+# ── Personal content ──────────────────────────────────────────
+# These folders are YOUR brain. They are not shared by default; only
+# the README.md in each folder stays in the repo.
+# To back up your brain in your own PRIVATE repo, delete this block.
 00-Inbox/*
 10-Me/*
 20-Stack/*
@@ -13,7 +13,7 @@
 Session/*
 !*/README.md
 
-# ── Araçlar ───────────────────────────────────────────────────
+# ── Tools ─────────────────────────────────────────────────────
 .obsidian/
 .claude/settings.local.json
 .claude/state/

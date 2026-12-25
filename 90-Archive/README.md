@@ -1,3 +1,3 @@
 # 90-Archive
 
-Biten, bırakılan projeler ve eski oturum kartları (`Sessions.md`).
+Finished and dropped projects, old session cards (`Sessions.md`), and the earlier versions of changed rules and decisions (`Rules.md`, `Decisions.md`).

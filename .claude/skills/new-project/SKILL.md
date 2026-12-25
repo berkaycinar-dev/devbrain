@@ -1,39 +1,39 @@
 ---
 name: new-project
-description: Yeni bir projeyi kullanıcının verdiği klasörde, onun geçmişinden öğrenilmiş stack, mimari ve playbook ile başlatır ve beyne bağlar. Tetik - "şurada yeni bir klasör kur", "<yol>'da yeni proje başlat", "yeni proje başlatalım", "şu fikri projeye dönüştür", "bunu benim tarzımda kur"; kendiliğinden - başka bir projenin oturumunda bile yeni bir repo ya da ayrı proje klasörü açıldığında (yalnızca kayıt adımları: 4.2, 4.3 ve 5).
+description: Starts a new project in the folder the user names, with the stack, architecture and playbook learned from their past work, and links it to the brain. Triggers, in any language - "create a new folder at <path>", "start a new project in <path>", "let's start a new project", "turn this idea into a project", "build this in my style"; on its own - when a new repo or separate project folder is opened, even during another project's session (only the recording steps - 4.2, 4.3 and 5).
 ---
 
-# Yeni proje
+# New project
 
 <!-- VAULT_ROOT -->
-Vault kökü: bu dosyanın üç üst klasörü (`.claude/skills/new-project/SKILL.md`). Aşağıdaki yollar bu köke göredir.
+Vault root: three folders above this file (`.claude/skills/new-project/SKILL.md`). The paths below are relative to that root.
 
-Model: beyin klasörü kontrol merkezidir. Kod **yalnızca proje klasöründe** yaşar; beyinde `Project.md` (yol, kararlar, kurallar, dersler) tutulur. Proje klasörü vault'un içinde olamaz.
+Model: the brain folder is the control center. Code lives **only in the project folder**; the brain holds `Project.md` (path, decisions, rules, lessons). The project folder cannot be inside the vault.
 
-Profil boşsa (`10-Me/Profile.md` içinde `durum: bos`) önce `setup`'u öner; yine de devam etmek isterse genel iyi pratiklerle ilerle ve kararları kaydet.
+If the profile is empty (`status: empty` in `10-Me/Profile.md`), suggest `setup` first; if the user wants to go on anyway, use general good practice and record the decisions.
 
-## 1. Hedef klasör
-- Kullanıcı yolu verdiyse onu kullan. Göreli ya da kısa verdiyse ("masaüstünde X") mutlak yola çevir ve tek satırla teyit et.
-- Yol vermediyse sor. Tahmin etme.
-- Klasör varsa ve boş değilse dur, içeriği göster, ne yapılacağını sor. Asla üzerine yazma.
-- Slug: klasör adından küçük harf, tireli.
+## 1. Target folder
+- If the user gave a path, use it. If it is relative or short ("X on the desktop"), turn it into an absolute path and confirm it in one line.
+- If no path was given, ask. Do not guess.
+- If the folder exists and is not empty, stop, show what is in it and ask what to do. Never overwrite.
+- Slug: the folder name in lower case with hyphens.
 
-## 2. Oku
-`10-Me/Rules.md`, `10-Me/Workflow.md`, `10-Me/Taste.md`, `20-Stack/*`, `50-Playbook/New-Project.md`, ilgili `40-Patterns/`. `30-Projects/_Index.md`'den türü en yakın 1-2 projeyi aç; Kararlar ve Dersler bölümlerini uygula.
+## 2. Read
+`10-Me/Rules.md`, `10-Me/Workflow.md`, `10-Me/Taste.md`, `20-Stack/*`, `50-Playbook/New-Project.md`, related `40-Patterns/`. From `30-Projects/_Index.md` open the 1-2 projects closest in type; apply their Decisions and Lessons sections.
 
-## 3. Öneri (kod yazmadan, kısa)
-- Stack: her katman için varsayılan + kanıt proje. Projeye uymayan varsayılanı açıkça söyle.
-- Klasör yapısı ve ilk 3-5 milestone (playbook sırasıyla).
-- Yalnızca gerçekten belirsiz olanı sor.
+## 3. Proposal (short, before writing code)
+- Stack: for each layer the default + its evidence project. Say openly when a default does not suit this project.
+- Folder layout and the first 3-5 milestones (in playbook order).
+- Ask only what is really unclear.
 
-## 4. Onaydan sonra kur
-1. Klasörü oluştur, `git init -b main`.
-2. Beyne kaydet: `Templates/Project.md`'den `30-Projects/<slug>/Project.md` (durum: aktif, `yol: <mutlak yol>`, ilk kararlar), `_Index.md`'ye satır.
-3. Bağla: `node scripts/project.mjs bagla <slug> <yol>` → klasör Claude'un erişim listesine girer (`.claude/settings.local.json`). Kesin olarak bir sonraki oturumdan geçerlidir; bu oturumda izin sorulursa kullanıcı onaylar.
-4. İskeleti playbook sırasıyla kur: iskelet → lint/format/test → ilk özellik. README dili ve biçimi kullanıcının Kurallar'ına ve Çalışma Tarzı'na göre. İlk commit kullanıcının commit stiliyle.
-5. Kurulum komutlarını (`npm create`, `npm install`) proje klasöründe çalıştır; komutlarda mutlak yol ya da `git -C <yol>` kullan.
+## 4. Build after approval
+1. Create the folder, `git init -b main`.
+2. Record it in the brain: `30-Projects/<slug>/Project.md` from `Templates/Project.md` (`status: active`, `path: <absolute path>`, first decisions; headings in the vault's language), a line in `_Index.md`. If the project will work on behalf of a brand, write `type: engine` and make a `Brand.md` of at most 1 page from `Templates/Brand.md`; do not invent what you don't know, put it under "Unknown".
+3. Link it: `node scripts/project.mjs link <slug> <path>` → the folder enters Claude's access list (`.claude/settings.local.json`). It is certain to apply from the next session; if permission is asked for in this one, the user approves.
+4. Build the scaffold in playbook order: scaffold → lint/format/tests → first feature. README language and form follow the user's Rules and Workflow. First commit in the user's commit style.
+5. Run setup commands (`npm create`, `npm install`) in the project folder; use absolute paths or `git -C <path>`.
 
-## 5. Sonra
-- Proje public olduysa kullanıcının `Rules.md`'sindeki public proje adımlarını (ör. portfolyoya ekleme) aynı oturumda uygula.
-- Kullanıcı öneriden saparsa nedenini sor; `Rules.md` veya `20-Stack/`'e işle.
-- Oturum kapanışında `brain` skill'inin kapanış adımları (kartta proje slug'ı).
+## 5. Afterwards
+- If the project became public, apply the public-project steps in the user's `Rules.md` (e.g. adding it to a portfolio) in the same session.
+- If the user departs from the proposal, ask why; record it in `Rules.md` or `20-Stack/`.
+- When the session closes, the closing steps of the `brain` skill (project slug on the card).

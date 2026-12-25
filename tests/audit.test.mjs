@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { brokenLinks, isStale, parseOpenTopics, ruleFindings, topicStatus } from "../scripts/audit.mjs";
-import { makeVault } from "./helpers.mjs";
+import { brokenLinks, isStale, learningFindings, parseOpenTopics, ruleFindings, topicStatus, unusedRules } from "../scripts/audit.mjs";
+import { makeVault, run } from "./helpers.mjs";
 
 const doc = (lines) => `# Açık Konular\n\n## Açık\n${lines.join("\n")}\n\n## Kapanan\n- 2020-01-01 · x: kapandı\n`;
 
-test("açık konular: iç içe ve çoklu proje etiketleri", () => {
+test("open topics: nested and multiple project labels", () => {
   const ts = parseOpenTopics(
     doc([
       "- 2026-01-01 · web/admin: alt proje — sonraki: a",
@@ -22,7 +22,7 @@ test("açık konular: iç içe ve çoklu proje etiketleri", () => {
   assert.equal(ts[3].date, null);
 });
 
-test("açık konular: boş, bozuk ya da bölümsüz dosya güvenle boş döner", () => {
+test("open topics: an empty, broken or section-less file returns nothing", () => {
   assert.deepEqual(parseOpenTopics(null), []);
   assert.deepEqual(parseOpenTopics(""), []);
   assert.deepEqual(parseOpenTopics("çöp\n\x00\n- madde ama başlık yok"), []);
@@ -30,17 +30,17 @@ test("açık konular: boş, bozuk ya da bölümsüz dosya güvenle boş döner",
   assert.equal(parseOpenTopics("## Açık\r\n- 2026-01-01 · a: b\r\n").length, 1);
 });
 
-test("durum etiketi ve geriye uyumlu 'hatırlatma yapma' çıkarımı", () => {
-  assert.equal(topicStatus("x — sonraki: y [yanit]").status, "yanit");
-  assert.equal(topicStatus("x [hatırlatma-yok]").status, "hatirlatma-yok");
-  assert.equal(topicStatus("x — sonraki: kullanıcı söyleyince; hatırlatma yapma.").status, "hatirlatma-yok");
-  assert.equal(topicStatus("x [bilinmeyen]").status, "bekliyor");
+test("status tag, and older untagged 'hatırlatma yapma' lines", () => {
+  assert.equal(topicStatus("x — sonraki: y [yanit]").status, "reply");
+  assert.equal(topicStatus("x [hatırlatma-yok]").status, "no-reminder");
+  assert.equal(topicStatus("x — sonraki: kullanıcı söyleyince; hatırlatma yapma.").status, "no-reminder");
+  assert.equal(topicStatus("x [bilinmeyen]").status, "waiting");
   const [silent, open] = parseOpenTopics(doc(["- 2020-01-01 · a: eski [hatirlatma-yok]", "- 2020-01-01 · a: eski ve açık"]));
   assert.equal(isStale(silent, 7), false);
   assert.equal(isStale(open, 7), true);
 });
 
-test("kural sözleşmesi: uzun satır ayrıntıya bağlanmalı, bağlantı başlığa çıkmalı", () => {
+test("rule format: a long line needs a detail pointer, the pointer needs its heading", () => {
   const long = "x ".repeat(200);
   const rules = [
     "- 2026-01-01: kısa kural — neden: çünkü",
@@ -52,12 +52,12 @@ test("kural sözleşmesi: uzun satır ayrıntıya bağlanmalı, bağlantı başl
   const f = ruleFindings(rules, "# Ayrıntı\n\n## var\nmetin\n");
   const issues = f.map((x) => x.issues.join(","));
   assert.equal(f.length, 3);
-  assert.match(issues[0], /taşınmalı/);
-  assert.match(issues[1], /ayrıntı başlığı yok: #yok/);
-  assert.match(issues[2], /tarih yok/);
+  assert.match(issues[0], /move the detail/);
+  assert.match(issues[1], /no such detail heading: #yok/);
+  assert.match(issues[2], /no date/);
 });
 
-test("kırık bağlantı taraması kök dosyaları, Templates ve skill'leri kapsar", () => {
+test("the link check covers root files, Templates and skills", () => {
   const root = makeVault({
     "AGENTS.md": "bkz [[yok-agents]]",
     "Templates/Project.md": "[[yok-template]] [[<slug>/Project]]",
@@ -66,4 +66,36 @@ test("kırık bağlantı taraması kök dosyaları, Templates ve skill'leri kaps
   });
   const links = brokenLinks(root).map((l) => l.link).sort();
   assert.deepEqual(links, ["yok-agents", "yok-template"]);
+});
+
+test("routing lines are not checked as rules", () => {
+  assert.deepEqual(ruleFindings("## Routing\n- Design work → `10-Me/rules/Design.md`\n", ""), []);
+});
+
+test("learningFindings: a second correction, and a similar rule in 3 projects", () => {
+  const rule = "- 2026-01-01: Buttons have visible borders, shadows are never used — why: x\n";
+  const p = (name, text = rule) => ({ name, project: true, text });
+  assert.equal(learningFindings([p("a"), p("b"), p("c", "- 2026-01-01: Song lyrics stay short, choruses repeat twice\n")]).shared.length, 0);
+  assert.deepEqual(learningFindings([p("a"), p("b"), p("c")]).shared[0].projects, ["a", "b", "c"]);
+  for (const mark of ["2nd time", "3rd time", "2. kez"])
+    assert.equal(learningFindings([{ name: "Rules.md", text: `- 2026-01-01: keep it short (${mark}: 2026-02-01)\n` }]).repeated.length, 1, mark);
+});
+
+test("unusedRules: lists only once the record is old enough", () => {
+  const now = Date.now(), day = 864e5;
+  assert.deepEqual(unusedRules(["a"], null, 60, now), []);
+  assert.deepEqual(unusedRules(["a"], { since: now - 5 * day, last: {} }, 60, now), []);
+  assert.deepEqual(unusedRules(["a", "b"], { since: now - 90 * day, last: { a: now } }, 60, now), ["b"]);
+});
+
+test("audit CLI: usage recorded with older ids still counts", () => {
+  const old = Date.now() - 90 * 864e5;
+  const root = makeVault({
+    "10-Me/Profile.md": "---\nlang: en\n---\n",
+    "10-Me/rules/Used.md": "- x\n",
+    "10-Me/rules/Idle.md": "- y\n",
+    ".claude/state/rule-use.json": JSON.stringify({ since: old, last: { "konu:Used.md": Date.now(), "topic:Idle.md": old } }),
+  });
+  const out = run("scripts/audit.mjs", { root }).stdout;
+  assert.ok(out.includes("topic:Idle.md") && !out.includes("topic:Used.md"), out);
 });

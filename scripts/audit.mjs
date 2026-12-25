@@ -1,15 +1,15 @@
-// Beynin salt okunur denetimi: hiçbir dosyaya yazmaz.
+// Read-only audit of the brain: writes to no file.
 //   node scripts/audit.mjs [--json] [--days N]
-// Mekanik bulguları çıkarır (eski/tarihsiz açık konu, kırık bağlantı, kural biçimi,
-// kart boyutu ve sayısı, proje yolu ve git durumu). Anlamı ve doğruluğu brain-audit skill'i değerlendirir.
-// Sınırlar scripts/config.mjs'den gelir.
+// Finds mechanical problems (stale or undated open topics, broken links, rule format, card size and count,
+// project paths and git state). Whether the content is still true is judged by the brain-audit skill.
+// Limits come from scripts/config.mjs.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cardReport } from "./cards.mjs";
-import { RULE_MAX_CHARS, RULE_TEXT_MAX_CHARS, TOPIC_STALE_DAYS, TOPIC_STATUSES } from "./config.mjs";
-import { ROOT } from "./init.mjs";
-import { gitDurum, ozet, projeler } from "./project.mjs";
+import { RULE_MAX_CHARS, RULE_TEXT_MAX_CHARS, RULE_UNUSED_DAYS, TOPIC_STALE_DAYS } from "./config.mjs";
+import { GENERAL, RE, ROOT, msg, rulesSectionOf, topicStatusOf } from "./i18n.mjs";
+import { gitState, projects, summary } from "./project.mjs";
 
 const read = (rel) => {
   const p = join(ROOT, rel);
@@ -17,27 +17,23 @@ const read = (rel) => {
 };
 const daysSince = (iso) => Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5);
 
-// Durum etiketi: satır sonunda [bekliyor] | [yanit] | [hatirlatma-yok] (Türkçe harfli yazım da kabul).
-// Etiketsiz eski satırlarda "hatırlatma yapma / hatırlatılmaz" ifadesi hatirlatma-yok sayılır (geriye uyum).
-const ascii = (s) => s.toLowerCase().replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+// Status tag at the end of the line: [waiting] | [reply] | [no-reminder], or the same in another vault language.
+// Older untagged Turkish lines that say "hatırlatma yapma" count as no-reminder.
 export function topicStatus(line) {
-  const m = line.match(/\[([^\]]+)\]\s*$/);
-  if (m) {
-    const s = ascii(m[1].trim()).replace(/\s+/g, "-");
-    if (TOPIC_STATUSES.includes(s)) return { status: s, explicit: true };
-  }
-  if (/hat[ıi]rlatma yapma|hat[ıi]rlat[ıi]lmaz|hat[ıi]rlatma yok/i.test(line)) return { status: "hatirlatma-yok", explicit: false };
-  return { status: "bekliyor", explicit: false };
+  const status = topicStatusOf(line.match(/\[([^\]]+)\]\s*$/)?.[1] ?? "");
+  if (status) return { status, explicit: true };
+  if (/hat[ıi]rlatma yapma|hat[ıi]rlat[ıi]lmaz|hat[ıi]rlatma yok/i.test(line)) return { status: "no-reminder", explicit: false };
+  return { status: "waiting", explicit: false };
 }
 
-// Proje etiketi: "my-app", alt proje "web/admin", birden çok "a + b". İlk slug repo eşleşmesi için kullanılır.
+// Project field: "my-app", a sub-project "web/admin", several "a + b". The first slug is used to find the repo.
 const PROJECT_RE = /^- (?:\d{4}-\d{2}-\d{2} · )?([a-z0-9][a-z0-9._-]*(?:\/[a-z0-9._-]+)*(?: \+ [a-z0-9][a-z0-9._/-]*)*):/i;
 
-// "- YYYY-MM-DD · my-app: konu — sonraki: adım [durum]". Dosya yoksa, bozuksa ya da Açık bölümü yoksa [].
+// "- YYYY-MM-DD · my-app: topic — next: step [status]". No file, a broken file or no Open section gives [].
 export function parseOpenTopics(text) {
   if (!text) return [];
   const t = text.replace(/\r\n/g, "\n");
-  const m = t.match(/^## Açık[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
+  const m = t.match(RE.openSection);
   if (!m) return [];
   return m[1]
     .split("\n")
@@ -53,7 +49,7 @@ export function parseOpenTopics(text) {
         date: d?.[1] ?? null,
         age: d ? daysSince(d[1]) : null,
         project,
-        slug: slug === "genel" ? null : slug,
+        slug: GENERAL.has(slug) ? null : slug,
         status,
         statusExplicit: explicit,
       };
@@ -64,9 +60,9 @@ export function openTopics() {
   return parseOpenTopics(read("Session/Open-Topics.md"));
 }
 
-// Eyleme açık ve takipsiz: hatirlatma-yok olanlar yaşına rağmen eskimiş sayılmaz.
+// Actionable and not followed up: no-reminder topics never count as stale, whatever their age.
 export function isStale(topic, days = TOPIC_STALE_DAYS) {
-  return topic.age !== null && topic.age >= days && topic.status !== "hatirlatma-yok";
+  return topic.age !== null && topic.age >= days && topic.status !== "no-reminder";
 }
 
 function mdFiles(dir, out = []) {
@@ -80,13 +76,13 @@ function mdFiles(dir, out = []) {
   return out;
 }
 
-// Kırık bağlantı taraması kapsamı (kök dosyalar + klasörler). Örnek bağlantılar ("<slug>", "...") atlanır.
+// What the broken-link scan covers (root files + folders). Example links ("<slug>", "...") are skipped.
 export const LINK_SCAN = {
-  files: ["CLAUDE.md", "AGENTS.md", "README.md", "README.en.md"],
-  dirs: ["00-Inbox", "10-Me", "20-Stack", "30-Projects", "40-Patterns", "50-Playbook", "60-Lessons", "90-Archive", "Session", "Templates", ".claude/skills", ".agents/skills"],
+  files: ["CLAUDE.md", "AGENTS.md", "README.md", "README.tr.md"],
+  dirs: ["00-Inbox", "10-Me", "20-Stack", "30-Projects", "40-Patterns", "50-Playbook", "60-Lessons", "90-Archive", "Session", "Templates", "docs", ".claude/skills", ".agents/skills"],
 };
 
-// Obsidian gibi çözer: yol sonu eşleşen herhangi bir .md, büyük/küçük harf duyarsız.
+// Resolves like Obsidian: any .md whose path ends with the target, case-insensitive.
 export function brokenLinks(root = ROOT) {
   const files = [
     ...LINK_SCAN.files.map((f) => join(root, f)).filter((p) => existsSync(p)),
@@ -106,54 +102,108 @@ export function brokenLinks(root = ROOT) {
   return found;
 }
 
-// Kısa kural + ayrıntı bağlantısı sözleşmesi: uzun satır ayrıntıya bağlanmalı, bağlantı Rules-Detail.md'de bir başlığa çıkmalı.
+// Routing lines ("- Design work → `10-Me/rules/Design.md`") are not rules.
+const ROUTE = / → `/;
+
+// Contract of short rule + detail pointer: a long line must point to a detail, and the pointer must match a heading in Rules-Detail.md.
 export function ruleFindings(text, detailText = "", rel = "10-Me/Rules.md") {
   if (!text) return [];
+  const t = msg().audit;
   const anchors = new Set([...(detailText || "").matchAll(/^##+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase()));
   return text
     .replace(/\r\n/g, "\n")
     .replace(/<!--[\s\S]*?-->/g, "")
     .split("\n")
-    .filter((l) => l.startsWith("- "))
+    .filter((l) => l.startsWith("- ") && !ROUTE.test(l))
     .flatMap((l) => {
       const issues = [];
-      const refs = [...l.matchAll(/\(ayrıntı:\s*[^)#]*#([^)\s]+)\)/g)].map((m) => m[1].toLowerCase());
-      const kural = l.replace(/\s+—\s+neden:.*$/, "").replace(/\s*\(ayrıntı:[^)]*\)/g, "").replace(/^- \d{4}-\d{2}-\d{2}:\s*/, "");
-      if (!/^- \d{4}-\d{2}-\d{2}:/.test(l)) issues.push("tarih yok");
-      if (!/— neden:/.test(l)) issues.push("neden yok");
+      const refs = [...l.matchAll(RE.detailAnchor)].map((m) => m[1].toLowerCase());
+      const rule = l.replace(RE.whyTail, "").replace(RE.detailRef, "").replace(/^- \d{4}-\d{2}-\d{2}:\s*/, "");
+      if (!/^- \d{4}-\d{2}-\d{2}:/.test(l)) issues.push(t.noDate);
+      if (!RE.whyTail.test(l)) issues.push(t.noWhy);
       if (l.length > RULE_MAX_CHARS) {
-        if (!refs.length) issues.push(`${l.length} karakter, ayrıntı Rules-Detail.md'ye taşınmalı`);
-        else if (kural.length > RULE_TEXT_MAX_CHARS) issues.push(`ayrıntı bağlantısı var ama kural metni ${kural.length} karakter (sınır ${RULE_TEXT_MAX_CHARS})`);
+        if (!refs.length) issues.push(t.tooLong(l.length));
+        else if (rule.length > RULE_TEXT_MAX_CHARS) issues.push(t.ruleTooLong(rule.length, RULE_TEXT_MAX_CHARS));
       }
-      for (const r of refs) if (!anchors.has(r)) issues.push(`ayrıntı başlığı yok: #${r}`);
+      for (const r of refs) if (!anchors.has(r)) issues.push(t.noAnchor(r));
       return issues.length ? [{ file: rel, rule: l.slice(2, 90), issues }] : [];
     });
 }
 
 function projectFindings() {
+  const t = msg().audit;
   const idx = (read("30-Projects/_Index.md") ?? "").replace(/`[^`\n]*`/g, "");
   const listed = new Set([...idx.matchAll(/\[\[([^/\]|]+)\/Project/g)].map((m) => m[1]));
   const out = [];
-  const ps = projeler();
+  const ps = projects();
   for (const p of ps) {
-    if (!listed.has(p.slug)) out.push({ slug: p.slug, issue: "_Index.md'de yok" });
-    for (const y of p.yollar) if (!existsSync(y)) out.push({ slug: p.slug, issue: `yol yok: ${y}` });
+    if (!listed.has(p.slug)) out.push({ slug: p.slug, issue: t.notInIndex });
+    for (const y of p.paths) if (!existsSync(y)) out.push({ slug: p.slug, issue: t.pathMissing(y) });
+    if (p.engine && !existsSync(join(ROOT, "30-Projects", p.slug, "Brand.md"))) out.push({ slug: p.slug, issue: t.noBrand });
   }
-  for (const s of listed) if (!ps.some((p) => p.slug === s)) out.push({ slug: s, issue: "listede var, Project.md yok" });
+  for (const s of listed) if (!ps.some((p) => p.slug === s)) out.push({ slug: s, issue: t.noProjectFile });
   return out;
 }
 
+const ruleLines = (text) =>
+  (text ?? "").replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "").split("\n").filter((l) => /^- \S/.test(l) && !ROUTE.test(l));
+const stems = (l) => new Set((l.replace(RE.whyTail, "").toLowerCase().match(/\p{L}{4,}/gu) ?? []).map((w) => w.slice(0, 5)));
+
+// Learning from corrections: rules corrected a second time, and similar rules that came up separately in 3+ projects.
+// sets: [{ name, project, text }]
+export function learningFindings(sets) {
+  const all = sets.flatMap((s) => ruleLines(s.text).map((line) => ({ ...s, line, stems: stems(line) })));
+  const repeated = all.filter((r) => RE.repeated.test(r.line)).map((r) => ({ where: r.name, rule: r.line.slice(2, 90) }));
+  const shared = [];
+  const used = new Set();
+  const rules = all.filter((r) => r.project && r.stems.size >= 4);
+  for (const a of rules) {
+    if (used.has(a)) continue;
+    const group = rules.filter((b) => [...a.stems].filter((w) => b.stems.has(w)).length / Math.min(a.stems.size, b.stems.size) >= 0.6);
+    const names = [...new Set(group.map((g) => g.name))];
+    if (names.length < 3) continue;
+    group.forEach((g) => used.add(g));
+    shared.push({ projects: names, rule: a.line.slice(2, 90) });
+  }
+  return { repeated, shared };
+}
+
+// Empty until the record is old enough: before that there is not enough data to call a rule unused.
+export function unusedRules(ids, use, days = RULE_UNUSED_DAYS, now = Date.now()) {
+  const limit = now - days * 864e5;
+  if (!use || use.since > limit) return [];
+  return ids.filter((id) => (use.last[id] ?? 0) < limit);
+}
+
+function learning() {
+  const dir = join(ROOT, "10-Me", "rules");
+  const topics = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".md")) : [];
+  const ps = projects().map((p) => ({ name: p.slug, project: true, text: rulesSectionOf(read(`30-Projects/${p.slug}/Project.md`) ?? "") }));
+  let use = null;
+  try {
+    use = JSON.parse(read(".claude/state/rule-use.json"));
+    // Records written before the ids were in English.
+    for (const [k, v] of Object.entries(use.last)) if (k.startsWith("konu:")) use.last[k.replace("konu:", "topic:")] ??= v;
+  } catch {
+    /* no record yet */
+  }
+  return {
+    ...learningFindings([{ name: "Rules.md", text: read("10-Me/Rules.md") }, ...topics.map((n) => ({ name: n, text: read(`10-Me/rules/${n}`) })), ...ps]),
+    unused: unusedRules([...topics.map((n) => `topic:${n}`), ...ps.filter((p) => ruleLines(p.text).length).map((p) => p.name)], use),
+  };
+}
+
 export function audit({ days = TOPIC_STALE_DAYS } = {}) {
-  const slugs = new Map(projeler().map((p) => [p.slug, p]));
+  const slugs = new Map(projects().map((p) => [p.slug, p]));
   const repoCache = new Map();
-  const repoOf = (yol) => {
-    if (!repoCache.has(yol)) repoCache.set(yol, { git: gitDurum(yol).tur, ozet: ozet(yol) });
-    return repoCache.get(yol);
+  const repoOf = (path) => {
+    if (!repoCache.has(path)) repoCache.set(path, { git: gitState(path).kind, summary: summary(path).text });
+    return repoCache.get(path);
   };
   const topics = openTopics().map((t) => {
     const p = t.slug && slugs.get(t.slug);
-    const r = p?.yollar[0] ? repoOf(p.yollar[0]) : null;
-    return { ...t, repo: r?.ozet ?? null, git: r?.git ?? null };
+    const r = p?.paths[0] ? repoOf(p.paths[0]) : null;
+    return { ...t, repo: r?.summary ?? null, git: r?.git ?? null };
   });
   const stateDir = join(ROOT, ".claude", "state");
   const debts = existsSync(stateDir) ? readdirSync(stateDir).filter((n) => n.startsWith("debt-")).length : 0;
@@ -161,34 +211,38 @@ export function audit({ days = TOPIC_STALE_DAYS } = {}) {
     topics: {
       undated: topics.filter((t) => !t.date),
       stale: topics.filter((t) => isStale(t, days)),
-      silenced: topics.filter((t) => t.status === "hatirlatma-yok"),
+      silenced: topics.filter((t) => t.status === "no-reminder"),
       withRepo: topics.filter((t) => t.repo),
     },
     links: brokenLinks(),
     rules: ruleFindings(read("10-Me/Rules.md"), read("10-Me/Rules-Detail.md")),
     cards: cardReport(read("Session/Last-Session.md")),
     projects: projectFindings(),
+    learning: learning(),
     debts,
   };
 }
 
 function human(r, days) {
+  const t = msg().audit;
   const L = [];
   const sec = (title, items, fmt) => {
-    L.push(`\n${title}: ${items.length ? items.length : "temiz"}`);
+    L.push(`\n${title}: ${items.length ? items.length : t.clean}`);
     for (const i of items) L.push(`  - ${fmt(i)}`);
   };
-  sec("Tarihsiz açık konu", r.topics.undated, (t) => t.line);
-  sec(`${days}+ gündür güncellenmeyen, eyleme açık konu`, r.topics.stale, (t) => `${t.age} gün · [${t.status}] · ${t.line}`);
-  if (r.topics.silenced.length) L.push(`  (hatırlatma-yok: ${r.topics.silenced.length} konu eskimiş sayılmadı)`);
-  sec("Projeye bağlı açık konu (repo durumu)", r.topics.withRepo, (t) => `${t.project} · ${t.repo}`);
-  sec("Kırık bağlantı", r.links, (l) => `${l.file} → [[${l.link}]]`);
-  sec("Kural biçimi", r.rules, (x) => `${x.rule}… (${x.issues.join(", ")})`);
-  sec("Uzun oturum kartı", r.cards.long, (c) => `${c.title} (${c.chars}/${c.max} karakter)`);
-  if (r.cards.toArchive.length)
-    L.push(`  - ${r.cards.count} kart var, ${r.cards.keep}'ten fazlası arşive: node scripts/cards.mjs arsivle (${r.cards.toArchive.length} kart)`);
-  sec("Proje kaydı", r.projects, (p) => `${p.slug}: ${p.issue}`);
-  if (r.debts) L.push(`\nKartsız kapanmış oturum: ${r.debts}`);
+  sec(t.undated, r.topics.undated, (x) => x.line);
+  sec(t.stale(days), r.topics.stale, (x) => `${t.days(x.age)} · [${msg().terms.topicStatus[x.status]}] · ${x.line}`);
+  if (r.topics.silenced.length) L.push(`  ${t.silenced(r.topics.silenced.length)}`);
+  sec(t.withRepo, r.topics.withRepo, (x) => `${x.project} · ${x.repo}`);
+  sec(t.links, r.links, (l) => `${l.file} → [[${l.link}]]`);
+  sec(t.rules, r.rules, (x) => `${x.rule}… (${x.issues.join(", ")})`);
+  sec(t.longCards, r.cards.long, (c) => `${c.title} (${c.chars}/${c.max} ${t.chars})`);
+  if (r.cards.toArchive.length) L.push(`  - ${t.tooManyCards(r.cards.count, r.cards.keep, r.cards.toArchive.length)}`);
+  sec(t.projects, r.projects, (p) => `${p.slug}: ${p.issue}`);
+  sec(t.repeated, r.learning.repeated, (x) => `${x.where}: ${x.rule}…`);
+  sec(t.shared, r.learning.shared, (x) => `${x.projects.join(", ")}: ${x.rule}…`);
+  sec(t.unused(RULE_UNUSED_DAYS), r.learning.unused, (x) => x);
+  if (r.debts) L.push(`\n${t.debts}: ${r.debts}`);
   return L.join("\n").trim();
 }
 

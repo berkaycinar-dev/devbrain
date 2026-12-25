@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/init.mjs --lang *)",
+      "PowerShell(node scripts/init.mjs --lang *)"
+    ]
+  },
   "statusLine": {
     "type": "command",
     "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/statusline.mjs\"",
@@ -27,13 +33,13 @@
         ]
       }
     ],
-    "PostToolUse": [
+    "PreToolUse": [
       {
-        "matcher": "*",
+        "matcher": "Agent|Task|Edit|Write|NotebookEdit|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/limit-watch.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/project-rules.mjs\"",
             "timeout": 5
           }
         ]

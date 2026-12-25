@@ -1,19 +1,19 @@
 ---
-desen: <ad>
-alan: frontend | backend | veri | deploy | surec | ai
-kanit: []
+pattern: <name>
+area: frontend | backend | data | deployment | process | ai
+evidence: []
 ---
 
-# <Desen adı>
+# <Pattern name>
 
-## Ne zaman
-<hangi problemde kullanılır>
+## When
+<which problem it is for>
 
-## Nasıl
-<adımlar, kısa snippet gerekiyorsa>
+## How
+<steps, a short snippet if needed>
 
-## Neden bu şekilde
-<gerekçe, alternatiflere göre tercih nedeni>
+## Why this way
+<reason, why it is preferred over the alternatives>
 
-## Kullanıldığı projeler
+## Projects using it
 - [[...]]

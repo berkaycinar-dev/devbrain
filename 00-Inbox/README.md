@@ -1,3 +1,3 @@
 # 00-Inbox
 
-İşlenmemiş fikirler ve hızlı notlar. `YYYY-MM-DD-konu.md`. Ajan zamanla ilgili yere taşır.
+Raw ideas and quick notes, `YYYY-MM-DD-topic.md`. The assistant moves them to the right place over time.

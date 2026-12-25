@@ -1,3 +1,3 @@
 # 50-Playbook
 
-Kullanıcının geçmişinden çıkarılmış adım adım geliştirme akışı. `New-Project.md` ile başlar.
+Step-by-step development flow derived from past projects. Starts with `New-Project.md`.

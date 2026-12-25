@@ -1,11 +1,12 @@
-// SessionStart hook: oturum durumunu başlatır, eksik başlangıç dosyalarını oluşturur ve beynin kısa
-// özetini bağlama ekler. Özetin kendisi scripts/context.mjs'de (hook'u olmayan istemciler de onu çalıştırır);
-// toplam UTF-8 byte bütçesi scripts/config.mjs → CONTEXT_BUDGET_BYTES. Detay için ajan dosyayı kendisi açar.
+// SessionStart hook: starts the session state, creates missing starter files and adds the short summary of the brain
+// to the context. The summary itself comes from scripts/context.mjs (clients without hooks run that directly);
+// its byte budget is scripts/config.mjs → CONTEXT_BUDGET_BYTES. For details the agent opens the file itself.
 import { ensureStarter } from "../../scripts/init.mjs";
 import { buildContext } from "../../scripts/context.mjs";
-import { hookInput, readSession, sweepStale, takeDebts, takeLimitHit, writeSession } from "./lib.mjs";
+import { msg } from "../../scripts/i18n.mjs";
+import { dropSession, hookInput, readSession, sweepStale, takeDebts, takeLimitHit, writeSession } from "./lib.mjs";
 
-// Oturum durumu: mesaj sayacı ve başlangıç zamanı (SessionEnd borç kontrolü için).
+// Session state: message counter and start time (for the debt check at SessionEnd).
 let debts = [];
 let limitHit = null;
 let cwd = null;
@@ -14,29 +15,31 @@ try {
   const { session_id, source } = input;
   cwd = input.cwd ?? null;
   sweepStale();
-  // resume/compact aynı oturumun devamı: sayaç ve başlangıç korunur.
+  // resume/compact continue the same session: counter and start are kept.
   if (!(source === "resume" || source === "compact") || !readSession(session_id)) {
     writeSession(session_id, { start: Date.now(), prompts: 0 });
   }
+  // In a compacted conversation the rules shown earlier are gone: let project-rules show them again.
+  if (source !== "resume") dropSession(`rules-${session_id}`);
   debts = takeDebts();
-  // compact/resume aynı oturum: limit işareti yeni oturuma saklanır.
+  // compact is the same session: the limit mark is kept for the next new one.
   if (source !== "compact") limitHit = takeLimitHit();
 } catch {
-  /* durum tutulamazsa bağlam yine verilir */
+  /* the context is given even if the state cannot be kept */
 }
 
 let created = [];
 try {
   created = ensureStarter();
 } catch {
-  /* salt okunur ortamda sessizce devam et */
+  /* carry on silently in a read-only environment */
 }
 
 let out;
 try {
   out = buildContext({ cwd, debts, limitHit, created }).text;
 } catch (e) {
-  out = `# İkinci beyin bağlamı\nÖzet üretilemedi (${String(e?.message || e).slice(0, 120)}). Session/Checkpoint.md ve 10-Me/Rules.md'yi kendin oku.\n`;
+  out = `# ${msg().context.title}\n${msg().context.failed(String(e?.message || e).slice(0, 120))}\n`;
 }
 
 process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: out } }));
