@@ -17,6 +17,7 @@ export default {
     why: "neden",
     detail: "ayrıntı",
     stated: "beyan",
+    imported: "aktarıldı", // "(aktarıldı: ChatGPT, 2026-01-31)": brought over from another AI app
     profile: ["Ad / hitap", "Dil", "Rol ve seviye"],
     open: "Açık",
     card: ["Açık kalan", "Sonraki adım"],
@@ -96,6 +97,8 @@ export default {
       `İlk mesajın yalnızca İngilizce dil sorusu olsun. Algılanan sistem dili: ${locale} (öner, kendiliğinden seçme).`,
     setupLanguageChosen: (lang) => `Dil zaten seçildi: ${lang}. Yeniden sorma; kurulumun sıradaki bitmemiş adımından bu dilde devam et.`,
     starterCreated: (n) => `Başlangıç dosyaları oluşturuldu: ${n} dosya.`,
+    update: "YENİ SÜRÜM",
+    updateNote: "devbrain'in yeni bir sürümü var. Kullanıcıya bir kez, tek cümleyle söyle: \"devbrain'i güncelle\" diyebilir. Kendiliğinden güncelleme.",
     debt: "HAFIZA BORCU",
     debtNote: "O oturumda anlamlı iş olduysa (git log'a ve ilgili Project.md'ye bak) kullanıcıya tek cümleyle söyle ve kartı yazmayı öner.",
     failed: (msg) => `Özet üretilemedi (${msg}). Session/Checkpoint.md ve 10-Me/Rules.md'yi kendin oku.`,
@@ -200,6 +203,35 @@ export default {
     notInIndex: "_Index.md'de yok",
     pathMissing: (p) => `yol yok: ${p}`,
     noProjectFile: "listede var, Project.md yok",
+  },
+
+  // The text the user copies into another AI app (skill import-memory).
+  importQuestion: `Hafızandan ve geçmiş konuşmalarımızdan, bir yazılım geliştirici olarak benim hakkımda bildiklerini yaz. Bunları başka bir araca taşımak istiyorum.
+
+Şunları kapsasın: rolüm ve seviyem, neye doğru ilerlediğim, kullandığım ya da kaçındığım teknolojiler ve nedenleri, nasıl çalışmayı sevdiğim, sana birden çok kez söylediğim tercihler ve düzeltmeler, amaçları ve durumlarıyla projelerim, nedenleriyle aldığım kararlar.
+
+Her satıra tek bilgi yaz ve bu başlıklara göre grupla. Biliyorsan yaklaşık tarihi ekle, yalnızca tahmin ettiklerini "(tahmin)" diye işaretle. Bir başlıkta hiçbir şey bilmiyorsan bunu söyle. Şifre, anahtar, kimlik ve kart numarası ile işimle ilgisi olmayan özel konuları yazma.`,
+
+  update: {
+    noGit: "Bu klasör git ile kurulmamış, bu yüzden kendini güncelleyemez. devbrain'i yeniden klonla ve kendi klasörlerini (00-Inbox'tan 90-Archive'e kadar olanlar ve Session) içine kopyala.",
+    offline: "Resmî devbrain deposuna ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene. Hiçbir şey değişmedi.",
+    unrelated: "Bu klasörün geçmişi resmî devbrain deposuyla ortak değil, bu yüzden güvenle güncellenemez. Hiçbir şey değişmedi.",
+    detached: "Bu klasör bir dalda değil (detached HEAD). Önce kendi dalına geç. Hiçbir şey değişmedi.",
+    edited: "Başlatılmadı: şu dosyalarda henüz commit'lenmemiş değişiklik var ve hiçbir şeyin üzerine yazılmamalı. Commit'le ya da geri al, sonra yeniden dene:",
+    taken: "Başlatılmadı: diğer sürüm, burada sana ait olarak zaten bulunan dosyalar getiriyor. Önce kendininkini taşı ya da yeniden adlandır:",
+    conflict: "Güncelleme, senin commit'lediğin değişikliklerle çakışıyor. İptal edildi, her şey önceki gibi.",
+    current: (v) => `devbrain güncel: ${v}`,
+    installed: "Kurulu",
+    available: "Yeni sürüm",
+    changes: (n) => `Yenilikler (${n}):`,
+    how: "Güncellemek için: node scripts/update.mjs",
+    done: (a, b) => `Güncellendi: ${a} → ${b}. Notlarına dokunulmadı. Geri dönmek için: node scripts/update.mjs --rollback`,
+    noPrevious: "Geri alınacak bir güncelleme yok.",
+    moved: "Geri alınmadı: güncellemeden sonra yeni commit'ler var, geri dönmek onları düşürürdü. Hiçbir şey değişmedi.",
+    rolledBack: "Güncellemeden önceki sürüme dönüldü. Notlarına dokunulmadı.",
+    checkFailed: "Bu adımdan sonraki kontrol bir sorun buldu; yukarıda ✗ ile işaretli satırlara bak.",
+    notifyOff: "Günlük yeni sürüm kontrolü kapalı.",
+    notifyOn: "Günlük yeni sürüm kontrolü açık.",
   },
 
   doctor: {

@@ -38,7 +38,7 @@ After the answer:
 
 ## 3. Their projects
 
-Ask where their projects are: a GitHub profile link, folder paths on this computer, or "later" (all three are fine). For "later" or no projects: go to step 7 with what they told you, and say that it learns as they work. Leave the evidence-based files empty and do not invent preferences. For a GitHub link:
+Ask where their projects are: a GitHub profile link, folder paths on this computer, or "later" (all three are fine). For "later" or no projects: go to step 7 with what they told you, and say that it learns as they work. Leave the evidence-based files empty and do not invent preferences. In the same message offer once, in one sentence: if another AI app (ChatGPT, Gemini…) already knows them, they can bring that over; start the `import-memory` skill only if they say yes. For a GitHub link:
 
 ```sh
 node scripts/github.mjs list <link>
@@ -89,6 +89,11 @@ Give the user a **short** summary: "Here is what I learned about you", at most 1
 
 Last, remove the `status: empty` line from `10-Me/Profile.md` (keep `lang:`). Do this even if questions were skipped or there are no projects: setup is then complete.
 
-## 8. Finish
+## 8. Finish: show that it remembers
 
-Suggest **one** sentence to try next, in their language: with projects, "where were we?" or "let's start a new project"; without, "let's start a new project" or "analyze this repo: <link>" when they have one. Add one line: whatever they correct with "don't do it like this" is remembered. Nothing else; how to use the memory from other project folders (`node scripts/global-install.mjs`) is explained when they ask.
+After they confirm the summary, one last message of at most 3 lines, in their language:
+1. One real thing they told you during setup and the file it is in now ("You are a student: that is in `10-Me/Profile.md`."). Check that it really is in the file. Never write an example entry for this; if they skipped everything, use their language or the rule about background work.
+2. The proof: ask them to open a new session in this folder and say one sentence, ready to copy: "What do you know about me?"
+3. Whatever they correct with "don't do it like this" is remembered in the same way.
+
+Nothing else. How to use the memory from other project folders (`node scripts/global-install.mjs`) is explained when they ask.

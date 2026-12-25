@@ -69,7 +69,7 @@ A line that is undated or not touched for 3 days goes on the **shelf**: it is no
 4. **A changed rule or decision** leaves the place it is read from; the old version goes to `90-Archive/` with its date. Only what is valid stays where it is read.
 5. **Closing.** When meaningful work is done, follow the closing steps of the `brain` skill.
 
-**Evidence:** every claim in `10-Me/` and `20-Stack/` is tied to a project or a statement: `(evidence: [[project]])`, `(stated)`, `(observed)`, `(inferred?)`. A preference seen in 2+ projects is a **default**, one seen in a single project is **tried**. Code written by someone else is not the user's preference.
+**Evidence:** every claim in `10-Me/` and `20-Stack/` is tied to a project or a statement: `(evidence: [[project]])`, `(stated)`, `(observed)`, `(inferred?)`, `(imported: <app>, <date>)`. A preference seen in 2+ projects is a **default**, one seen in a single project is **tried**. Code written by someone else is not the user's preference. What was imported from another AI is weaker than a project: it never makes a default on its own.
 
 ## Vault language
 
@@ -98,6 +98,8 @@ Source: `.claude/skills/<name>/SKILL.md`; `.agents/skills/` only points there (g
 | `project-analysis` | Adding an existing project to the brain |
 | `brain` | Recall, save, close the session |
 | `brain-audit` | Only on request: is what is written still true |
+| `import-memory` | Only on request: bring over what another AI app knows about the user |
+| `update-devbrain` | Only on request: update devbrain itself, or undo the update |
 
 ## Clients other than Claude Code (Codex and others)
 

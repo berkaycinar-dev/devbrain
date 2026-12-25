@@ -1,6 +1,6 @@
 ---
 name: brain
-description: Recalling, saving and closing sessions in the second brain. Triggers, in any language - "remember", "how did we do this before", "note this down", "save this as a decision", "add a rule", "close the session", "where were we"; on its own - when meaningful work is finishing or the user corrects something.
+description: Recalling, saving and closing sessions in the second brain. Triggers, in any language - "remember", "how did we do this before", "note this down", "save this as a decision", "add a rule", "close the session", "where were we", "what do you know about me"; on its own - when meaningful work is finishing or the user corrects something.
 ---
 
 # Brain
@@ -17,6 +17,8 @@ For "where were we", the source priority is (`AGENTS.md` → "State of work: sou
 1. Start with `30-Projects/_Index.md`, `20-Stack/`, `40-Patterns/_Index.md`.
 2. Then search narrowly (`30-Projects/**/Project.md`, `40-Patterns/`). Do not read the whole vault.
 3. Show the source in the answer (e.g. `30-Projects/<slug>/Project.md`). If you can't find it, say "I did not find it in this search"; do not make it up.
+
+**"What do you know about me?"** Answer from `10-Me/Profile.md` and `10-Me/Rules.md` in at most 5 short lines, each with its file; if there are projects, name them from `30-Projects/_Index.md`. Only what is written there; say that they can correct any of it.
 
 ## Save
 

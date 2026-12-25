@@ -35,6 +35,11 @@ export const DEBT_MIN_PROMPTS = 5; // shorter sessions need no card
 // If one of these tools was used, the session did work (pure chat or research is not a debt).
 export const DEBT_WORK_TOOLS = ["Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task"];
 
+// ── Updating devbrain (scripts/update.mjs) ────────────────────
+export const UPDATE_REPO = "https://github.com/berkaycinar-dev/devbrain.git"; // always updated from here, whatever origin is
+export const UPDATE_BRANCH = "main";
+export const UPDATE_CHECK_HOURS = 24; // turned off with: node scripts/update.mjs --notify off
+
 // ── Session-start context (scripts/context.mjs) ───────────────
 // Total budget in UTF-8 bytes. Claude Code may put large hook output in a file and show the model only
 // its beginning; the budget keeps the summary below that.
@@ -44,6 +49,7 @@ export const CONTEXT_CAPS = {
   reminders: 400,
   checkpoint: 1200,
   debt: 500,
+  update: 300,
   rules: 2200,
   profile: 400,
   projects: 600,

@@ -310,7 +310,7 @@ function topicsSection(rel, now) {
 }
 
 // ── Putting it together ────────────────────────────────────────────
-export function buildContext({ cwd = null, debts = [], limitHit = null, created = [], budget = CONTEXT_BUDGET_BYTES, now = new Date() } = {}) {
+export function buildContext({ cwd = null, debts = [], limitHit = null, created = [], update = false, budget = CONTEXT_BUDGET_BYTES, now = new Date() } = {}) {
   const t = msg().context;
   const profile = read("10-Me/Profile.md") || "";
   const empty = RE.empty.test(profile);
@@ -347,6 +347,7 @@ export function buildContext({ cwd = null, debts = [], limitHit = null, created 
       cap: CONTEXT_CAPS.debt,
     });
   }
+  if (update) sections.push({ title: t.update, path: "scripts/update.mjs", lines: [], tail: [t.updateNote], cap: CONTEXT_CAPS.update });
   sections.push(rulesSection(), profileSection(profile), card, topicsSection(rel, now), projectsSection(rel));
   return fitSections(header, sections, budget);
 }

@@ -42,6 +42,28 @@ In the recommended default, multi-step project work is handed to a background ag
 
 "Audit my brain" checks whether topics, rules and project records are still true: stale topics, broken links, contradicting rules, a rule you had to correct twice, similar rules in several projects, rules nobody uses. It changes nothing without your approval.
 
+## Coming from another AI app
+
+Say "bring over what ChatGPT knows about me" (Gemini, Claude and others work the same way). You get one question to copy into that app, and paste the answer back or give the path of a file. devbrain does not sign in anywhere.
+
+You see a short list first and choose what to keep; nothing is written before that. Only what matters for building software is taken: role, goals, stack, way of working, projects, decisions. Passwords, keys and ID or card numbers are never written. Imported lines are marked, for example `(imported: ChatGPT, 2026-03-09)`, and count less than what your projects show.
+
+## Updating
+
+Say "update devbrain". It shows what is new, updates and checks the installation. The same by hand:
+
+```sh
+node scripts/update.mjs --check        # what is new
+node scripts/update.mjs                # update
+node scripts/update.mjs --rollback     # back to the previous version
+node scripts/update.mjs --notify off   # no daily check
+```
+
+- Your notes are not touched. If you edited a system file, the update stops and changes nothing until you decide what to do with the edit.
+- It always updates from the official repository, even if `origin` is your own private backup. If you have commits of your own, the update is added as a merge commit.
+- At most once a day, a session start checks in the background whether there is a new version, and mentions each version once. This asks GitHub for the newest version number and sends nothing about you. It never updates on its own.
+- If you use the [global bridge](#using-it-from-any-project-folder), run `node scripts/global-install.mjs` again after an update that brings new skills.
+
 ## Using it from any project folder
 
 By default you open Claude in the devbrain folder. To reach the memory from other folders too:

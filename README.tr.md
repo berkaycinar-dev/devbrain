@@ -31,7 +31,7 @@ Sonra **"beynimi kur"** de (ya da yalnızca "selam"):
 2. Nasıl çalıştığını birkaç satırda anlatır, seninle ilgili en fazla 3 soru sorar. İstediğini atlayabilirsin.
 3. GitHub linkini ya da klasör yollarını verir, projeleri seçersin. "Sonra" da diyebilirsin.
 4. Projeleri okur, içlerindeki hiçbir şeyi çalıştırmaz. GitHub repoları geçici bir klasöre iner ve sonra silinir.
-5. Öğrendiklerini gösterir, sen düzeltirsin; denemen için tek bir şey önerir.
+5. Öğrendiklerini gösterir, sen düzeltirsin. Sonra yeni bir oturum açıp "Benim hakkımda ne biliyorsun?" diye sor; hatırladığını gör.
 
 Özel repolar için önce `gh auth login` çalıştır.
 
@@ -54,6 +54,7 @@ Claude'u bu klasörde açar, bütün projelerini buradan yönetirsin. Kod proje 
 | "auth'u daha önce nasıl yapmıştık?" | Geçmiş projelerine bakar |
 | "masaüstünde `my-app` diye yeni bir klasör kur: …" | Alışık olduğun stack'i önerir, onayından sonra kurar |
 | "oturumu kapat" | Sonraki sefer için kısa bir kart yazar |
+| "ChatGPT'nin benim hakkımda bildiklerini aktar" | Orada soracağın soruyu verir, sonra neyin kalacağını sana seçtirir |
 
 Bunlar komut değil, örnektir.
 
@@ -66,7 +67,7 @@ Bunlar komut değil, örnektir.
 ## Gizlilik
 
 - Notların git'e girmez: fork'u push'lamak profilini yayımlamaz. [Yedekleme](docs/reference.tr.md#yedekleme) için özel bir repo gerekir.
-- Asistanın okuduğu her şey, her oturumda olduğu gibi, kullandığın AI sağlayıcısına gönderilir. Script'ler yalnızca istediğin repolar için GitHub'a bağlanır.
+- Asistanın okuduğu her şey, her oturumda olduğu gibi, kullandığın AI sağlayıcısına gönderilir. Script'ler yalnızca GitHub'a bağlanır: istediğin repolar için ve günde bir kez yeni sürüm için ([kapatılabilir](docs/usage.tr.md#güncelleme)).
 - Gizli değerler, `.env` içerikleri ve proje kodu hafızaya yazılmaz.
 
 ## Sorun giderme
@@ -82,7 +83,7 @@ Bunlar komut değil, örnektir.
 | Dosya ya da mesaj dili yanlış | `node scripts/init.mjs --lang tr` |
 | Baştan başlamak istiyorsun | `10-Me/Profile.md`'yi taşı ya da sil, yeni oturum aç ve "beynimi kur" de. |
 
-Güncellemek için: `git pull`. Kendi dosyaların etkilenmez.
+Güncellemek için: "devbrain'i güncelle" de. Kendi dosyaların etkilenmez ([ayrıntı](docs/usage.tr.md#güncelleme)).
 
 ## Katkı
 

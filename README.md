@@ -31,7 +31,7 @@ Then say **"set up my brain"** (or just "hi"):
 2. It explains in a few lines how it works, then asks up to 3 questions about you. You can skip any of them.
 3. You share your GitHub link or folder paths and pick the projects. "Later" is fine too.
 4. It reads them without running anything in them. GitHub repos go to a temporary folder that is deleted afterwards.
-5. It shows what it learned, you correct it, and it suggests one thing to try.
+5. It shows what it learned and you correct it. Then open a new session and ask "What do you know about me?" to see that it remembers.
 
 For private repos, run `gh auth login` first.
 
@@ -54,6 +54,7 @@ You open Claude in this folder and manage all your projects from here. Code stay
 | "how did we do auth before?" | Looks it up in your past projects |
 | "create a new folder called `my-app` on the desktop: …" | Proposes your usual stack, builds after you approve |
 | "close the session" | Writes a short card for next time |
+| "bring over what ChatGPT knows about me" | Gives you a question to ask there, then lets you choose what to keep |
 
 These are examples, not commands.
 
@@ -66,7 +67,7 @@ These are examples, not commands.
 ## Privacy
 
 - Your notes are git-ignored: pushing a fork does not publish your profile. [Backing up](docs/reference.md#backing-up) takes a private repository.
-- What the assistant reads is sent to the AI provider you use, as in any session. The scripts only contact GitHub, for the repos you ask for.
+- What the assistant reads is sent to the AI provider you use, as in any session. The scripts only contact GitHub: for the repos you ask for, and once a day for a new version ([can be turned off](docs/usage.md#updating)).
 - Secrets, `.env` contents and project code are not written to the memory.
 
 ## Troubleshooting
@@ -82,7 +83,7 @@ These are examples, not commands.
 | Wrong language in files or messages | `node scripts/init.mjs --lang en` |
 | You want to start over | Move or delete `10-Me/Profile.md`, open a new session and say "set up my brain". |
 
-To update: `git pull`. Your own files are not affected.
+To update: say "update devbrain". Your own files are not affected ([details](docs/usage.md#updating)).
 
 ## Contributing
 

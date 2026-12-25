@@ -18,6 +18,7 @@ export default {
     why: "why", // "— why: <reason>" at the end of a rule or decision
     detail: "detail", // "(detail: Rules-Detail.md#heading)"
     stated: "stated", // "(stated)": the user said so
+    imported: "imported", // "(imported: ChatGPT, 2026-01-31)": brought over from another AI app
     profile: ["Name", "Language", "Role and level"], // profile lines shown at session start
     open: "Open", // "## Open" in Open-Topics.md
     card: ["Left open", "Next step"], // session card lines shown at session start
@@ -95,6 +96,8 @@ export default {
       `Its first message is only the language question, in English. Detected system language: ${locale} (suggest it, do not assume it).`,
     setupLanguageChosen: (lang) => `The language is already chosen: ${lang}. Do not ask again; go on with the next unfinished step of setup in it.`,
     starterCreated: (n) => `Starter files created: ${n}.`,
+    update: "NEW VERSION",
+    updateNote: "A new version of devbrain is available. Tell the user once, in one sentence: they can say \"update devbrain\". Do not update on your own.",
     debt: "MEMORY DEBT",
     debtNote: "If meaningful work was done in that session (check git log and the related Project.md), tell the user in one sentence and offer to write the card.",
     failed: (msg) => `The summary could not be built (${msg}). Read Session/Checkpoint.md and 10-Me/Rules.md yourself.`,
@@ -199,6 +202,35 @@ export default {
     notInIndex: "missing from _Index.md",
     pathMissing: (p) => `path missing: ${p}`,
     noProjectFile: "listed, but Project.md is missing",
+  },
+
+  // The text the user copies into another AI app (skill import-memory).
+  importQuestion: `Write down what you know about me as a software developer, from your memory and our past conversations. I want to take it to another tool.
+
+Cover: my role and level, what I am working towards, the technologies I use or avoid and why, how I like to work, preferences and corrections I gave you more than once, my projects with their purpose and state, and decisions I made with the reason.
+
+One fact per line, grouped under these topics. Add the approximate date if you know it, and mark what you are only guessing with "(guess)". If you know nothing about a topic, say so. Leave out passwords, keys, ID and card numbers, and private matters that have nothing to do with my work.`,
+
+  update: {
+    noGit: "This folder was not installed with git, so it cannot update itself. Clone devbrain again and copy your own folders (00-Inbox to 90-Archive, and Session) into it.",
+    offline: "The official devbrain repository could not be reached. Check the internet connection and try again. Nothing was changed.",
+    unrelated: "This folder does not share its history with the official devbrain repository, so it cannot be updated safely. Nothing was changed.",
+    detached: "This folder is not on a branch (detached HEAD). Switch to your branch first. Nothing was changed.",
+    edited: "Not started: these files have changes that are not committed yet, and nothing should be overwritten. Commit or undo them, then try again:",
+    taken: "Not started: the other version brings files that already exist here as your own. Move or rename yours first:",
+    conflict: "The update clashes with changes you committed yourself. It was cancelled and everything is as it was before.",
+    current: (v) => `devbrain is up to date: ${v}`,
+    installed: "Installed",
+    available: "New version",
+    changes: (n) => `What is new (${n}):`,
+    how: "To update: node scripts/update.mjs",
+    done: (a, b) => `Updated: ${a} → ${b}. Your notes were not touched. To go back: node scripts/update.mjs --rollback`,
+    noPrevious: "There is no update to undo.",
+    moved: "Not undone: there are newer commits since the update, and going back would drop them. Nothing was changed.",
+    rolledBack: "Back to the version before the update. Your notes were not touched.",
+    checkFailed: "The check after this step found a problem; see the lines marked ✗ above.",
+    notifyOff: "The daily check for new versions is off.",
+    notifyOn: "The daily check for new versions is on.",
   },
 
   doctor: {

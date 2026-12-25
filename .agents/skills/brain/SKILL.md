@@ -1,6 +1,6 @@
 ---
 name: brain
-description: "Recalling, saving and closing sessions in the second brain. Triggers, in any language - \"remember\", \"how did we do this before\", \"note this down\", \"save this as a decision\", \"add a rule\", \"close the session\", \"where were we\"; on its own - when meaningful work is finishing or the user corrects something."
+description: "Recalling, saving and closing sessions in the second brain. Triggers, in any language - \"remember\", \"how did we do this before\", \"note this down\", \"save this as a decision\", \"add a rule\", \"close the session\", \"where were we\", \"what do you know about me\"; on its own - when meaningful work is finishing or the user corrects something."
 ---
 <!-- devbrain:skill-stub -->
 # brain

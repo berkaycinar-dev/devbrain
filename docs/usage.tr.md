@@ -42,6 +42,28 @@ Sıra: tarihli hatırlatmalar, süren iş, hafıza borcu, kurallar, profil, son 
 
 "Beyni denetle" konuların, kuralların ve proje kayıtlarının hâlâ doğru olup olmadığına bakar: eskimiş konular, kırık bağlantılar, çelişen kurallar, iki kez düzelttiğin kural, birkaç projede benzer kurallar, hiç kullanılmayan kurallar. Onayın olmadan hiçbir şeyi değiştirmez.
 
+## Başka bir yapay zekâdan gelmek
+
+"ChatGPT'nin benim hakkımda bildiklerini aktar" de (Gemini, Claude ve diğerleri de aynı şekilde çalışır). O uygulamaya kopyalayacağın tek bir soru alırsın; cevabı buraya yapıştırır ya da dosya yolunu verirsin. devbrain hiçbir hesaba girmez.
+
+Önce kısa bir liste görür, neyin kalacağını seçersin; ondan önce hiçbir şey yazılmaz. Yalnızca yazılım geliştirmeyle ilgili olanlar alınır: rol, hedefler, stack, çalışma tarzı, projeler, kararlar. Şifre, anahtar, kimlik ve kart numarası hiç yazılmaz. Aktarılan satırlar işaretlenir, ör. `(aktarıldı: ChatGPT, 2026-03-09)`, ve projelerinin gösterdiğinden zayıf sayılır.
+
+## Güncelleme
+
+"devbrain'i güncelle" de. Yenilikleri gösterir, günceller ve kurulumu kontrol eder. Elle yapmak istersen:
+
+```sh
+node scripts/update.mjs --check        # yenilikler
+node scripts/update.mjs                # güncelle
+node scripts/update.mjs --rollback     # önceki sürüme dön
+node scripts/update.mjs --notify off   # günlük kontrolü kapat
+```
+
+- Notlarına dokunulmaz. Bir sistem dosyasını düzenlediysen güncelleme durur ve sen karar verene kadar hiçbir şeyi değiştirmez.
+- `origin` kendi özel yedeğin olsa bile her zaman resmî depodan günceller. Kendi commit'lerin varsa güncelleme bir merge commit'i olarak eklenir.
+- Oturum başında, en fazla günde bir kez, arka planda yeni sürüm olup olmadığına bakılır ve her sürüm bir kez söylenir. Bunun için GitHub'a yalnızca en yeni sürüm numarası sorulur, seninle ilgili hiçbir şey gönderilmez. Kendiliğinden güncellemez.
+- [Her klasörden kullanım](#her-proje-klasöründen-kullanmak) kuruluysa, yeni skill getiren bir güncellemeden sonra `node scripts/global-install.mjs`'yi yeniden çalıştır.
+
 ## Her proje klasöründen kullanmak
 
 Varsayılan olarak Claude devbrain klasöründe açılır. Hafızaya başka klasörlerden de erişmek için:

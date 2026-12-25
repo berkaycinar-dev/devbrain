@@ -18,14 +18,14 @@ Plain Markdown you can open and edit. They are the memory; there is no other cop
 | `90-Archive/` | Finished projects, old session cards, earlier versions of rules |
 | `Session/` | Handover between sessions ([details](usage.md#where-work-is-tracked)) |
 
-**Evidence:** every claim names its source: `(evidence: [[project-a]])`, `(stated)`, `(observed)` or `(inferred?)`. A choice seen in two or more projects is a default; one seen once is only "tried". In team projects only your own commits count.
+**Evidence:** every claim names its source: `(evidence: [[project-a]])`, `(stated)`, `(observed)`, `(inferred?)` or `(imported: …)`. A choice seen in two or more projects is a default; one seen once is only "tried". In team projects only your own commits count.
 
 ## System files
 
 | Path | Purpose |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | Instructions for the assistant (shared core, Claude Code part) |
-| `.claude/skills/` | What it can do: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit` |
+| `.claude/skills/` | What it can do: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit`, `import-memory`, `update-devbrain` |
 | `.claude/hooks/` | Load the summary, show rules, count messages, note an unclosed session |
 | `.agents/skills/` | Pointers to the skills for other clients |
 | `scripts/` | The commands below; settings in `config.mjs`, languages in `locales/` |
@@ -44,11 +44,12 @@ node scripts/project.mjs status                         # git summary of active 
 node scripts/audit.mjs                                  # mechanical checks of the memory
 node scripts/cards.mjs archive                          # move old session cards to the archive
 node scripts/init.mjs --lang <lang>                     # language of the vault: en, tr
+node scripts/update.mjs --check                         # is there a new version
 ```
 
 ## Settings
 
-Limits such as the size of the summary, the number of session cards, the 3-day shelf and the reminder window are in `scripts/config.mjs`, each with a comment.
+Limits such as the size of the summary, the number of session cards, the 3-day shelf and the reminder window are in `scripts/config.mjs`, each with a comment. It is a system file: after editing it, commit the change so that updates can go on.
 
 ## Backing up
 

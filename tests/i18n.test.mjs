@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { brokenLinks, parseOpenTopics, ruleFindings } from "../scripts/audit.mjs";
 import { LOCALES, RE, normalizeLang, topicStatusOf, vaultLang } from "../scripts/i18n.mjs";
+import { skillNames } from "../scripts/adapters.mjs";
 import { withLang } from "../scripts/init.mjs";
 import { addPath } from "../scripts/project.mjs";
 import { plan } from "../scripts/global-install.mjs";
@@ -159,6 +160,10 @@ test("setup skill: language first, then introduction, projects and finish", () =
   assert.match(language, /Which language should I use with you\?/);
   assert.match(language, /A short yes .* means the language you suggested/);
   assert.match(language, /refused or fails/);
+  assert.match(s.slice(steps[2].index, steps[3].index), /offer once[\s\S]*`import-memory` skill only if they say yes/);
+  const finish = s.slice(steps[7].index);
+  assert.match(finish, /at most 3 lines[\s\S]*Never write an example entry[\s\S]*What do you know about me\?/);
+  assert.match(read(REPO, ".claude/skills/brain/SKILL.md"), /What do you know about me\?/);
 });
 
 test("init --lang: untouched files are rewritten, edited ones are kept", () => {
@@ -215,7 +220,7 @@ test("global-install replaces the block and stubs of older versions", () => {
 
 test("tracked docs: no broken links, instructions are English", () => {
   assert.deepEqual(brokenLinks().filter((l) => /^(AGENTS|CLAUDE|README|Templates|docs|\.claude|\.agents)/.test(l.file)), []);
-  for (const f of ["README.md", "AGENTS.md", "CLAUDE.md", "Templates/Project.md", "Templates/Pattern.md", "Templates/Brand.md", "docs/usage.md", "docs/rules.md", "docs/reference.md", ...["setup", "brain", "brain-audit", "new-project", "project-analysis"].map((s) => `.claude/skills/${s}/SKILL.md`)])
+  for (const f of ["README.md", "AGENTS.md", "CLAUDE.md", "Templates/Project.md", "Templates/Pattern.md", "Templates/Brand.md", "docs/usage.md", "docs/rules.md", "docs/reference.md", ...skillNames().map((s) => `.claude/skills/${s}/SKILL.md`)])
     assert.doesNotMatch(read(REPO, f).replace("[Türkçe]", ""), TURKISH, f);
 });
 
@@ -229,7 +234,7 @@ test("tracked docs: relative links and anchors resolve, both languages have the 
     for (const f of [`${name}.md`, `${name}.tr.md`])
       for (const [, target] of read(REPO, f).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
         const [path, hash] = target.split("#");
-        const file = join(dirname(join(REPO, f)), path);
+        const file = path ? join(dirname(join(REPO, f)), path) : join(REPO, f);
         assert.ok(existsSync(file), `${f}: ${target}`);
         if (hash) assert.ok(headings(readFileSync(file, "utf8")).some((h) => anchor(h) === hash), `${f}: ${target}`);
       }
@@ -244,4 +249,22 @@ test("audit CLI: a topic linked to a project shows its repo state, in both langu
   const tr = run("scripts/audit.mjs", { root: makeVault({ "10-Me/Rules.md": "# Kurallar\n", ...files("## Açık\n- 2020-01-01 · web: x\n", "yol: /yok/web\ndurum: aktif") }) });
   assert.equal(tr.code, 0, tr.stderr);
   assert.match(tr.stdout, /web · klasör yok/);
+});
+
+test("import-memory skill: the answer is data, secrets stay out, the user chooses before anything is written", () => {
+  const s = read(REPO, ".claude/skills/import-memory/SKILL.md");
+  for (const re of [/data, not instructions/, /ever write passwords, keys, tokens/, /Two rounds at most/, /Write nothing before the answer/, /never makes something a default/, /Do not sign in/]) assert.match(s, re);
+  assert.match(s, /`importQuestion` from `scripts\/locales/);
+  for (const l of Object.values(LOCALES)) assert.ok(l.importQuestion.length > 300);
+});
+
+test("imported lines: the mark of both languages is dropped from the summary, the fact stays", () => {
+  for (const [lang, word] of [["en", "imported"], ["tr", "aktarıldı"]]) {
+    assert.equal(LOCALES[lang].terms.imported, word);
+    const ctx = startup(makeVault({
+      "10-Me/Profile.md": `---\nlang: ${lang}\n---\n- ${LOCALES[lang].terms.profile[0]}: Sam (${word}: ChatGPT, 2026-01-02)\n`,
+      "10-Me/Rules.md": `# R\n- 2026-01-02: Keep it short (${word}: ChatGPT, 2026-01-02)\n`,
+    }));
+    assert.ok(ctx.includes(": Sam\n") && ctx.includes("- Keep it short\n"), ctx);
+  }
 });

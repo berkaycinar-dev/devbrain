@@ -18,14 +18,14 @@ Açıp düzenleyebileceğin düz Markdown. Hafıza bunlardır, başka kopyası y
 | `90-Archive/` | Biten projeler, eski oturum kartları, kuralların önceki hâlleri |
 | `Session/` | Oturumlar arası devir ([ayrıntı](usage.tr.md#iş-nerede-izlenir)) |
 
-**Kanıt:** her iddia kaynağını yazar: `(kanıt: [[proje-a]])`, `(beyan)`, `(gözlem)` ya da `(çıkarım?)`. İki ya da daha çok projede görülen seçim varsayılandır; bir kez görülen yalnızca "denendi" sayılır. Ekip projelerinde yalnızca senin commit'lerin dikkate alınır.
+**Kanıt:** her iddia kaynağını yazar: `(kanıt: [[proje-a]])`, `(beyan)`, `(gözlem)`, `(çıkarım?)` ya da `(aktarıldı: …)`. İki ya da daha çok projede görülen seçim varsayılandır; bir kez görülen yalnızca "denendi" sayılır. Ekip projelerinde yalnızca senin commit'lerin dikkate alınır.
 
 ## Sistem dosyaları
 
 | Yol | Görevi |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | Asistana talimatlar (ortak çekirdek, Claude Code eki); İngilizcedir |
-| `.claude/skills/` | Yapabildikleri: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit` |
+| `.claude/skills/` | Yapabildikleri: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit`, `import-memory`, `update-devbrain` |
 | `.claude/hooks/` | Özeti yükler, kuralları gösterir, mesajları sayar, kapanmamış oturumu not eder |
 | `.agents/skills/` | Başka istemciler için skill yönlendirmeleri |
 | `scripts/` | Aşağıdaki komutlar; ayarlar `config.mjs`, diller `locales/` içinde |
@@ -44,13 +44,14 @@ node scripts/project.mjs status                      # aktif projelerin git öze
 node scripts/audit.mjs                               # hafızanın mekanik kontrolü
 node scripts/cards.mjs archive                       # eski oturum kartlarını arşive taşı
 node scripts/init.mjs --lang <dil>                   # vault dili: en, tr
+node scripts/update.mjs --check                      # yeni sürüm var mı
 ```
 
 Eski Türkçe komutlar (`bagla`, `ayir`, `durum`, `arsivle`, `temizle`, `--istemci`, `--kaldir`) çalışmaya devam eder.
 
 ## Ayarlar
 
-Özetin boyutu, oturum kartı sayısı, 3 günlük raf ve hatırlatma aralığı gibi sınırlar `scripts/config.mjs` içinde, açıklamalarıyla durur.
+Özetin boyutu, oturum kartı sayısı, 3 günlük raf ve hatırlatma aralığı gibi sınırlar `scripts/config.mjs` içinde, açıklamalarıyla durur. Bu bir sistem dosyasıdır: düzenlersen değişikliği commit'le ki güncellemeler sürebilsin.
 
 ## Yedekleme
 
