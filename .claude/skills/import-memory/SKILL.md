@@ -38,7 +38,7 @@ Show a short numbered list, one line per item: the item → the file it would go
 |---|---|
 | Role, level, goal | `10-Me/Profile.md` |
 | Way of working, taste | `10-Me/Workflow.md`, `10-Me/Taste.md` |
-| Preference or correction | a dated rule in the narrowest place it fits (`brain` skill → "Save") |
+| Preference or correction | a dated rule in the narrowest place it fits (`guide/Memory.md`) |
 | Technology | `20-Stack/`, as **tried**, not default |
 | Project | `30-Projects/<slug>/Project.md` from `Templates/Project.md` and a line in `_Index.md`; leave unknown fields empty |
 | Decision of a project | that `Project.md` → Decisions |

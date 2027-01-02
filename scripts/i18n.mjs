@@ -18,7 +18,7 @@ export const ROOT = process.env.DEVBRAIN_ROOT ? resolve(process.env.DEVBRAIN_ROO
 
 // "tr", "TR", "tr-TR" → "tr"; unknown → null
 export function normalizeLang(v) {
-  const code = String(v ?? "").trim().toLowerCase().split(/[-_]/)[0];
+  const code = String(v ?? "").trim().replace(/^["']|["']$/g, "").toLowerCase().split(/[-_]/)[0];
   return Object.hasOwn(LOCALES, code) ? code : null;
 }
 
@@ -52,6 +52,7 @@ const alt = (pick) => `(?:${all(pick).map(esc).join("|")})`;
 const sectionRE = (headings) => new RegExp(`^## (?:${headings.map(esc).join("|")})(?=\\s|$)[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m");
 export const section = (text, ...headings) => text.match(sectionRE(headings))?.[1] ?? "";
 export const rulesSectionOf = (text) => section(text, ...all((t) => t.rules));
+export const lessonsSectionOf = (text) => section(text, ...all((t) => t.lessons));
 
 // Frontmatter: KEYS.path = ["path", "yol"]; field(fm, "path") reads whichever the file uses.
 export const KEYS = Object.fromEntries(Object.keys(en.terms.keys).map((k) => [k, all((t) => t.keys[k])]));
@@ -60,12 +61,12 @@ export function frontmatter(text) {
   const fm = {};
   if (m) for (const line of m[1].split("\n")) {
     const i = line.indexOf(":");
-    if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, "$2");
   }
   return fm;
 }
 export const field = (fm, key) => KEYS[key].map((k) => fm[k]).find(Boolean) ?? "";
-export const isValue = (value, key) => KEYS[key].includes(value.split(/[\s(|,]/)[0].toLowerCase());
+export const isValue = (value, key) => KEYS[key].includes(value.split(/[\s(|,]/)[0].replace(/İ/g, "i").toLowerCase());
 
 export const RE = {
   empty: /^(?:status:\s*empty|durum:\s*bos)\b/m,

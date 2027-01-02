@@ -4,7 +4,7 @@
 
 ## Oturum başı
 
-Oturum başı özeti dosyalarından üretilir ve 5,5 KB ile sınırlıdır; gerisi gerektiğinde okunur. Bir bölümü:
+Oturum başı özeti dosyalarından üretilir ve 5,9 KB ile sınırlıdır; gerisi gerektiğinde okunur. Bir bölümü:
 
 ```
 === YARIM KALAN İŞ ===
@@ -76,9 +76,9 @@ node scripts/global-install.mjs --remove    # kaldır
 
 `~/.claude/skills/` altına küçük yönlendirme dosyaları, `~/.claude/CLAUDE.md` içine işaretli bir blok yazar. Aynı adlı kendi skill'lerine ve blok dışındaki metne dokunulmaz. Hook'lar yalnızca devbrain klasöründe çalışır.
 
-## Codex (deneysel)
+## Diğer yapay zekâ araçları (deneysel)
 
-`AGENTS.md` istemciden bağımsızdır, `.agents/skills/` skill'lere yönlendirme içerir. Codex için hook yoktur: oturum başında `node scripts/context.mjs` çalıştırır, kuralları kendisi açar. Başka klasörlerden erişim için: `node scripts/global-install.mjs --client codex`. Codex ile uçtan uca denenmemiştir.
+`AGENTS.md` her araç için tek talimat kaynağıdır; `CLAUDE.md` yalnız ona yönlendirir, `.agents/skills/` skill'lere yönlendirme içerir. Hook'lar yalnız Claude Code için kuruludur: başka bir araç oturum başında `node scripts/context.mjs` çalıştırır, kuralları kendisi açar. Codex'te başka klasörlerden erişim için: `node scripts/global-install.mjs --client codex`. Codex ile uçtan uca denenmemiştir.
 
 ## Diller
 

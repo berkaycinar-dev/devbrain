@@ -3,7 +3,7 @@
 // Exit code 1 if something required is missing. The syntax up to the version check is kept plain on purpose:
 // an old Node must be able to parse this file and print the message instead of a stack trace.
 import { execFileSync } from "node:child_process";
-import { accessSync, constants, readFileSync } from "node:fs";
+import { accessSync, constants, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const MIN_NODE = 18;
@@ -62,6 +62,16 @@ try {
 }
 if (hooks?.SessionStart) ok(d.settingsOk);
 else bad(d.settingsBad);
+
+const local = read(".claude/settings.local.json");
+if (local !== null) {
+  try {
+    const gone = (JSON.parse(local).permissions?.additionalDirectories ?? []).filter((p) => !existsSync(p));
+    if (gone.length) note(d.localGone(gone));
+  } catch {
+    bad(d.localBad);
+  }
+}
 
 // Not required: the desktop app and IDE extensions work without a command on the PATH.
 const clients = ["claude", "codex"].filter((c) => version(c, ["--version"]));

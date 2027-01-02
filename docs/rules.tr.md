@@ -2,7 +2,7 @@
 
 # Kurallar
 
-Asistanı düzelttiğinde düzeltmen kural olur:
+"Her zaman" ya da "bundan sonra" dediğinde söylediğin kural olur. O an yapılan düzeltme yalnız o iş için geçerlidir; asistan emin değilse oturum kapanırken sorar.
 
 ```
 - 2026-03-09: Default export yok — neden: yeniden adlandırma daha kolay izleniyor (beyan)

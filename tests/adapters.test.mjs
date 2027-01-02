@@ -17,8 +17,8 @@ test("a stub is not a copy: only frontmatter and a pointer, with a description s
   assert.ok(!s.includes("GİZLİ GÖVDE"));
   const desc = s.match(/^description: (.*)$/m)[1];
   assert.equal(JSON.parse(desc), 'Tetik: "a", b');
-  assert.match(s, /AGENTS\.md/);
-  assert.ok(!stub(src, { name: "x", source: "s", client: "claude" }).includes("AGENTS.md"));
+  assert.match(s, /guide\/Clients\.md/);
+  assert.ok(!stub(src, { name: "x", source: "s", client: "claude" }).includes("guide/Clients.md"));
 });
 
 test("global-install: a client writes only to its own settings folder", () => {

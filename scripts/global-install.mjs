@@ -37,7 +37,7 @@ function block(client, vault) {
     "Write the user's corrections, decisions and meaningful session results there with the `brain` skill. Do not copy project code there.";
   const extra =
     client === "codex"
-      ? `\nThere are no hooks: when you need the brain summary or where work stopped, run \`node "${vault}/scripts/context.mjs" --cwd <working folder>\`. Equivalents of Claude Code-specific steps: \`${vault}/AGENTS.md\` → "Clients other than Claude Code".`
+      ? `\nThere are no hooks: when you need the brain summary or where work stopped, run \`node "${vault}/scripts/context.mjs" --cwd <working folder>\`. Steps that depend on the client: \`${vault}/guide/Clients.md\`.`
       : "";
   return `${BEGIN}\n## Second brain\n${common}${extra}\n${END}`;
 }

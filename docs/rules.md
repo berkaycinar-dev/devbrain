@@ -2,7 +2,7 @@
 
 # Rules
 
-When you correct the assistant, the correction becomes a rule:
+When you say "always" or "from now on", it becomes a rule. A correction made in passing applies only to that piece of work; if the assistant is not sure, it asks when the session closes.
 
 ```
 - 2026-03-09: No default exports — why: renames are easier to follow (stated)

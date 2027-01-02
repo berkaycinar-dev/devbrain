@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { brokenLinks, isStale, learningFindings, parseOpenTopics, ruleFindings, topicStatus, unusedRules } from "../scripts/audit.mjs";
+import { brokenLinks, isStale, learningFindings, parseOpenTopics, ruleFindings, topicStatus, unlinkedNotes, unusedRules } from "../scripts/audit.mjs";
 import { makeVault, run } from "./helpers.mjs";
 
 const doc = (lines) => `# Açık Konular\n\n## Açık\n${lines.join("\n")}\n\n## Kapanan\n- 2020-01-01 · x: kapandı\n`;
@@ -68,6 +68,20 @@ test("the link check covers root files, Templates and skills", () => {
   assert.deepEqual(links, ["yok-agents", "yok-template"]);
 });
 
+test("unlinked notes: only notes nothing leads to, not READMEs, starter files, inbox or session", () => {
+  const root = makeVault({
+    "10-Me/Rules.md": "",
+    "30-Projects/README.md": "",
+    "30-Projects/app/Project.md": "[[app/Report]] [[self]]",
+    "30-Projects/app/Report.md": "",
+    "30-Projects/app/lonely.md": "`[[app/Report]]` [[lonely]]",
+    "40-Patterns/outgoing.md": "[[app/Project]]",
+    "00-Inbox/idea.md": "",
+    "Session/x.md": "",
+  });
+  assert.deepEqual(unlinkedNotes(root), ["30-Projects/app/lonely.md"]);
+});
+
 test("routing lines are not checked as rules", () => {
   assert.deepEqual(ruleFindings("## Routing\n- Design work → `10-Me/rules/Design.md`\n", ""), []);
 });
@@ -98,4 +112,15 @@ test("audit CLI: usage recorded with older ids still counts", () => {
   });
   const out = run("scripts/audit.mjs", { root }).stdout;
   assert.ok(out.includes("topic:Idle.md") && !out.includes("topic:Used.md"), out);
+});
+
+test("audit CLI: project rules are checked too; worktree copies do not hide a broken link", () => {
+  const root = makeVault({
+    "10-Me/Profile.md": "---\nlang: en\n---\n",
+    "30-Projects/a/Project.md": "# A\n[[Gone]]\n\n## Rules\n- undated project rule\n",
+    ".claude/worktrees/old/docs/Gone.md": "x",
+  });
+  const { stdout } = run("scripts/audit.mjs", { root });
+  assert.match(stdout, /30-Projects\/a\/Project\.md: undated project rule/);
+  assert.match(stdout, /\[\[Gone\]\]/);
 });

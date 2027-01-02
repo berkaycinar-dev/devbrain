@@ -1,13 +1,45 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { MANIFEST, RUN_PREFIX, assertRun, cleanRun, newRun } from "../scripts/github.mjs";
 import { classifyGitError, gitState } from "../scripts/project.mjs";
-import { tempDir } from "./helpers.mjs";
+import { REPO, makeVault, run, tempDir } from "./helpers.mjs";
 
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { stdio: "ignore" });
+
+test("github list: with an invalid token the public list is still read", () => {
+  const mock = join(tempDir(), "mock.mjs");
+  writeFileSync(mock, `globalThis.fetch = async (url, { headers }) => headers.Authorization
+    ? { ok: false, status: 401, headers: new Headers() }
+    : { ok: true, status: 200, headers: new Headers(), json: async () => [{ full_name: "x/public" }] };`);
+  const r = spawnSync(process.execPath, ["--import", pathToFileURL(mock).href, join(REPO, "scripts/github.mjs"), "list", "x"], { encoding: "utf8", env: { ...process.env, GITHUB_TOKEN: "bad" } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).repos[0].repo, "x/public");
+});
+
+test("project link: no path outside 30-Projects; on Windows case makes no second entry", () => {
+  const folder = tempDir();
+  const root = makeVault({ "30-Projects/a/Project.md": `---\npath: ${folder}\nstatus: active\n---\n` });
+  assert.equal(run("scripts/project.mjs", { root, args: ["link", "../a", folder] }).code, 1);
+  const flip = folder.toUpperCase();
+  if (!existsSync(flip)) return; // a case-sensitive file system
+  for (const p of [folder, flip]) assert.equal(run("scripts/project.mjs", { root, args: ["link", "a", p] }).code, 0);
+  if (process.platform !== "win32") return;
+  assert.equal(JSON.parse(readFileSync(join(root, ".claude/settings.local.json"), "utf8")).permissions.additionalDirectories.length, 1);
+  assert.doesNotMatch(readFileSync(join(root, "30-Projects/a/Project.md"), "utf8"), / \+ /);
+  assert.equal(run("scripts/project.mjs", { root, args: ["unlink", "a"] }).code, 0);
+  assert.equal(JSON.parse(readFileSync(join(root, ".claude/settings.local.json"), "utf8")).permissions.additionalDirectories.length, 0);
+});
+
+test("init: a blank starter file is restored, one with content is kept", () => {
+  const root = makeVault({ "Session/Checkpoint.md": "", "10-Me/Rules.md": "mine" });
+  run("scripts/init.mjs", { root });
+  assert.match(readFileSync(join(root, "Session/Checkpoint.md"), "utf8"), /^# Checkpoint/);
+  assert.equal(readFileSync(join(root, "10-Me/Rules.md"), "utf8"), "mine");
+});
 
 test("git state: missing folder, no repository, no commits and repository are told apart", () => {
   const base = tempDir();

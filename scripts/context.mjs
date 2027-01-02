@@ -3,18 +3,20 @@
 // In Claude Code the SessionStart hook (.claude/hooks/session-start.mjs) calls it. Clients without hooks
 // (Codex and others) run this command first thing in a session (see AGENTS.md).
 //
-// Priority (the budget is handed out in this order): dated reminders > unfinished work > memory debt > rules >
+// Priority (the budget is handed out in this order): dated reminders > unfinished work > memory debt > handing work over > rules >
 // profile > last session > open topics > projects (relevant ones in full, the others on one line).
 // A section that does not fit first shortens its lines, then drops lines from the end, and finally keeps only its
 // title and file path; what was shortened is named at the end. Limits are in scripts/config.mjs.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openTopics } from "./audit.mjs";
 import { splitCards } from "./cards.mjs";
 import { CHECKPOINT_LINE_MAX, CONTEXT_BUDGET_BYTES, CONTEXT_CAPS, CONTEXT_LINE_LEVELS, REMINDER_DAYS, SHELF_DAYS } from "./config.mjs";
+import { enabled, readLog, settings, weekRuns } from "./delegate.mjs";
 import { GENERAL, RE, ROOT, msg } from "./i18n.mjs";
 import { status } from "./project.mjs";
+import { projectOfPath } from "./rules.mjs";
 
 export const bytes = (s) => Buffer.byteLength(s, "utf8");
 
@@ -140,6 +142,25 @@ function remindersSection(now) {
   return { title: t.reminders, path: "Session/Reminders.md", lines, tail: [t.remindersNote], cap: CONTEXT_CAPS.reminders };
 }
 
+// Notes changed in the inbox within SHELF_DAYS, newest first; blank ones and the README do not count.
+export function inboxNotes(now = new Date()) {
+  const dir = join(ROOT, "00-Inbox");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((n) => n.endsWith(".md") && n !== "README.md")
+    .map((name) => ({ name, s: statSync(join(dir, name)) }))
+    .filter(({ s }) => s.size && s.mtimeMs >= now.getTime() - SHELF_DAYS * DAY)
+    .sort((a, b) => b.s.mtimeMs - a.s.mtimeMs)
+    .map(({ name }) => name);
+}
+
+function inboxSection(now) {
+  const names = inboxNotes(now);
+  if (!names.length) return null;
+  const t = msg().context;
+  return { title: t.inbox, path: "00-Inbox/", lines: names.map((n) => `- 00-Inbox/${n}`), tail: [t.inboxNote], cap: CONTEXT_CAPS.inbox };
+}
+
 // "- 2026-01-01 10:00 · a + b/c · main · …" and "## 2026-01-01 10:00 · a + b · label" → ["a", "b"]
 function slugsIn(field) {
   return (field ?? "")
@@ -207,6 +228,17 @@ function rulesSection() {
   };
 }
 
+// Which work goes to Antigravity first, and how much went there this week. Only if the user has set it up.
+function delegateSection(now) {
+  try {
+    if (!enabled()) return null;
+    const t = msg().context;
+    return { title: t.delegate, path: "10-Me/rules/", lines: [], tail: [t.delegateNote(settings().first.join(", ")), t.delegateWeek(weekRuns(readLog(), now))], cap: CONTEXT_CAPS.delegate };
+  } catch {
+    return null; // a broken settings file or log must not take the summary down
+  }
+}
+
 // Profile: only name, language and role.
 function profileSection(t) {
   const lines = t
@@ -229,7 +261,7 @@ function projectsSection(rel) {
   const full = [];
   const others = [];
   for (const p of ps) {
-    const inCwd = rel.cwd && p.paths.some((y) => rel.cwd.startsWith(y.path.toLowerCase()));
+    const inCwd = rel.cwd && projectOfPath(rel.cwd, [{ slug: p.slug, paths: p.paths.map((y) => y.path) }]);
     const unbound = p.paths.some((y) => !y.linked);
     if (rel.set.has(p.slug) || inCwd || unbound) {
       for (const y of p.paths) {
@@ -348,7 +380,7 @@ export function buildContext({ cwd = null, debts = [], limitHit = null, created 
     });
   }
   if (update) sections.push({ title: t.update, path: "scripts/update.mjs", lines: [], tail: [t.updateNote], cap: CONTEXT_CAPS.update });
-  sections.push(rulesSection(), profileSection(profile), card, topicsSection(rel, now), projectsSection(rel));
+  sections.push(inboxSection(now), delegateSection(now), rulesSection(), profileSection(profile), card, topicsSection(rel, now), projectsSection(rel));
   return fitSections(header, sections, budget);
 }
 

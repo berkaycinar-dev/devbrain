@@ -1,7 +1,7 @@
 // Showing rules automatically: finding the project of a text, path or command, and the PreToolUse hook.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { projectOfPath, projectsInText, projectsOfCommand, saysNoProject, writesFiles } from "../scripts/rules.mjs";
@@ -42,13 +42,14 @@ test("projectsOfCommand: commit/push and writes, Git Bash, POSIX and cwd", () =>
   assert.deepEqual(of("echo x > C:/temp/a.txt", "C:/work/panel"), []);
   assert.deepEqual(of("sed -i s/a/b/ a.js", "C:/work/panel"), ["panel"]);
   assert.deepEqual(of("git -C /home/me/garden commit -m x"), ["garden"]);
+  assert.deepEqual(of('git commit -m "see C:/tmp/err.log"', "C:/work/panel"), ["panel"]);
   assert.deepEqual(of("sed -i '/draft/d' a.js", "/home/me/garden"), ["garden"]);
 });
 
 test("writesFiles: catches commands that write, lets reading ones pass", () => {
-  for (const c of ["sed -i 's/a/b/' x.js", "echo a >> notes.md", "cat a | tee b", "cd x && rm b.js", "Set-Content -Path a.txt -Value b", "python -c \"open('a.txt','w')\"", "node -e \"fs.writeFileSync('a','b')\"", "git -C x checkout -- a.js"])
+  for (const c of ["sed -i 's/a/b/' x.js", "echo a >> notes.md", "cat a | tee b", "cd x && rm b.js", "Set-Content -Path a.txt -Value b", "python -c \"open('a.txt','w')\"", "node -e \"fs.writeFileSync('a','b')\"", "git -C x checkout -- a.js", "git rm a.js", "git merge dev", "echo x > Makefile"])
     assert.ok(writesFiles(c), c);
-  for (const c of ["ls -la", "cat a.js 2>/dev/null", "npm test 2>&1 | grep x", "sed -n 1,5p a.js", "grep '=> x.y' a.js", "git checkout main", "python -c \"open('a.txt')\"", "Get-Content a.txt 2>$null"])
+  for (const c of ["ls -la", "cat a.js 2>/dev/null", "npm test 2>&1 | grep x", "sed -n 1,5p a.js", "grep '=> x.y' a.js", "git checkout main", "git branch --merged", "git merge-base a b", "awk '$1 > limit' a.txt", "python -c \"open('a.txt')\"", "Get-Content a.txt 2>$null"])
     assert.ok(!writesFiles(c), c);
 });
 
@@ -69,6 +70,14 @@ for (const [lang, w] of Object.entries(FORMS)) {
   const project = (type = "site") => `---\n${w.path}: C:/dev/bookshelf\n${w.type}: ${type}\n---\n# A\n\n## ${w.rules}\n- 2026-01-01: covers are square\n\n## Other\n- a lesson\n`;
   const vault = (files = {}) => makeVault({ ...profile, "30-Projects/bookshelf/Project.md": project(), ...files });
 
+  test(`hook (${lang}): the lessons of the project come after its rules`, () => {
+    const heading = lang === "tr" ? "Sorunlar ve dersler" : "Problems and lessons";
+    const root = vault({ "30-Projects/bookshelf/Project.md": `${project()}\n## ${heading}\n- 2026-01-02: the cache hid old covers\n` });
+    const { prompt } = hook(root, { tool_name: "Agent", tool_input: { prompt: "a search box for bookshelf" } }).updatedInput;
+    assert.match(prompt, /covers are square[\s\S]*the cache hid old covers/);
+    assert.doesNotMatch(prompt, /a lesson/);
+  });
+
   test(`hook (${lang}): only the rules are added to an agent prompt, other fields are kept`, () => {
     const root = vault();
     const o = hook(root, { tool_name: "Agent", tool_input: { prompt: "a search box for bookshelf", model: "sonnet" } });
@@ -76,11 +85,14 @@ for (const [lang, w] of Object.entries(FORMS)) {
     assert.match(o.updatedInput.prompt, w.order);
     assert.ok(!o.updatedInput.prompt.includes("a lesson"));
     assert.equal(o.updatedInput.model, "sonnet");
+    const edit = (agent_id) => hook(root, { agent_id, tool_name: "Edit", tool_input: { file_path: "C:/dev/bookshelf/x.js" } });
+    assert.equal(edit("a1"), null, "the agent has seen them in its prompt");
     const no = `${w.project}: ${w.none}`;
     assert.ok(hook(root, { tool_name: "Agent", tool_input: { prompt: "the weather" } }).permissionDecisionReason.includes(no));
     assert.equal(hook(root, { tool_name: "Agent", tool_input: { prompt: `${no}\nthe weather` } }), null);
     assert.equal(hook(root, { tool_name: "Agent", tool_input: { prompt: "bookshelf", subagent_type: "Explore" } }), null);
-    assert.equal(hook(root, { agent_id: "a1", tool_name: "Edit", tool_input: { file_path: "C:/dev/bookshelf/x.js" } }), null, "the agent has seen them in its prompt");
+    assert.match(edit("a2").permissionDecisionReason, /covers are square/, "it may be the agent that was started without them");
+    assert.equal(edit("a2"), null);
   });
 
   test(`hook (${lang}): an edit stops once until the rules are seen, and again after compacting`, () => {
@@ -130,6 +142,8 @@ for (const [lang, w] of Object.entries(FORMS)) {
     const root = makeVault({ ...profile, "10-Me/rules/Code.md": `---\n${w.commands}: git commit\n${w.banned}: Sent-By: Bot | signature\n---\n- messages in English\n` });
     const bash = (command) => hook(root, { tool_name: "Bash", tool_input: { command } });
     for (let i = 0; i < 2; i++) assert.match(bash('git commit -m "x\n\nsent-by: bot"').permissionDecisionReason, w.stop);
+    for (const git of ["GIT", "GIT_AUTHOR_DATE=now git", "/usr/bin/git", '& "C:\\Program Files\\Git\\bin\\git.exe"', "git.exe -C C:/x"])
+      assert.match(bash(`${git} commit -m "x Sent-By: Bot"`)?.permissionDecisionReason ?? "", w.stop, git);
     assert.match(bash("git commit -m x").permissionDecisionReason, /messages in English/);
     assert.equal(bash("git commit -m x"), null);
     assert.equal(bash("git log --grep 'Sent-By: Bot'"), null);
@@ -149,6 +163,20 @@ for (const [lang, w] of Object.entries(FORMS)) {
     assert.doesNotMatch(audit({ ...engine, "30-Projects/bookshelf/Brand.md": "x" }), /Brand\.md/);
   });
 }
+
+test("a rule text without line breaks is still cut to the limit", () => {
+  const root = makeVault({ "10-Me/Profile.md": "---\nlang: en\n---\n", "30-Projects/bookshelf/Project.md": `---\npath: C:/dev/bookshelf\n---\n## Rules\n- ${"x".repeat(20000)}\n` });
+  assert.ok(hook(root, { tool_name: "Edit", tool_input: { file_path: "C:/dev/bookshelf/a.js" } }).permissionDecisionReason.length < 8000);
+});
+
+test("session end removes both state files of the session", () => {
+  const root = makeVault({ "30-Projects/bookshelf/Project.md": "---\npath: C:/dev/bookshelf\n---\n## Rules\n- a rule\n" });
+  const left = () => readdirSync(join(root, ".claude", "state")).filter((n) => n.startsWith("session-"));
+  hook(root, { tool_name: "Edit", tool_input: { file_path: "C:/dev/bookshelf/a.js" } });
+  assert.equal(left().length, 1);
+  run(".claude/hooks/session-end.mjs", { root, input: JSON.stringify({ session_id: "s" }) });
+  assert.deepEqual(left(), []);
+});
 
 test("the hook is registered for the tools it handles", () => {
   const [h] = JSON.parse(readFileSync(join(REPO, ".claude/settings.json"), "utf8")).hooks.PreToolUse;

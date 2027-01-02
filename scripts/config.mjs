@@ -12,6 +12,7 @@ export const RULE_TEXT_MAX_CHARS = 200; // rule text without "— why:" and the 
 // ── Showing rules automatically (scripts/rules.mjs) ───────────
 export const RULE_UNUSED_DAYS = 60; // the audit lists rule sets that entered no work for this many days
 export const PROJECT_RULES_MAX_CHARS = 6000; // upper limit of the rule text added per project
+export const PROJECT_LESSONS_MAX_CHARS = 2500; // the same for its lessons; newest on top, the rest stays in the file
 export const PROJECT_NAME_MIN = 7; // shorter project names are not searched in plain text; "project: <slug>" or the folder path is needed
 
 // ── Checkpoint (Session/Checkpoint.md) ────────────────────────
@@ -43,13 +44,15 @@ export const UPDATE_CHECK_HOURS = 24; // turned off with: node scripts/update.mj
 // ── Session-start context (scripts/context.mjs) ───────────────
 // Total budget in UTF-8 bytes. Claude Code may put large hook output in a file and show the model only
 // its beginning; the budget keeps the summary below that.
-export const CONTEXT_BUDGET_BYTES = 5500;
+export const CONTEXT_BUDGET_BYTES = 5900;
 // First-round limits per section (bytes). What is left is handed out in priority order in a second round.
 export const CONTEXT_CAPS = {
   reminders: 400,
+  inbox: 350,
   checkpoint: 1200,
   debt: 500,
   update: 300,
+  delegate: 500,
   rules: 2200,
   profile: 400,
   projects: 600,

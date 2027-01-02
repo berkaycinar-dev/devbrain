@@ -44,7 +44,7 @@ Goal: find out from the project **how the user thinks**. Not just "which technol
 3. `20-Stack/*.md`: add evidence to the row of the technology; open a row for a new one. Seen in 2+ projects = **default**.
 4. `10-Me/Workflow.md` and `10-Me/Taste.md`: add new signals with evidence; if the same one is there, only add the project to its evidence list.
 5. `40-Patterns/`: for a solution repeated in 2+ projects or clearly deliberate, open a pattern note (`Templates/Pattern.md`) and add it to `40-Patterns/_Index.md`.
-6. `60-Lessons/Lessons.md`: if the commit history or the docs give a clear lesson.
+6. Lessons the commit history or the docs clearly give: `Project.md` → Problems and lessons; `60-Lessons/Lessons.md` only if they hold for several projects.
 
 ## Rules
 

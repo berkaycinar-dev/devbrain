@@ -1,7 +1,7 @@
 // Shared helpers of the hooks: session state and "memory debt" marks.
 // State lives in .claude/state/ (git-ignored). No error may bring a hook down.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEBT_MIN_PROMPTS, DEBT_WORK_TOOLS } from "../../scripts/config.mjs";
 import { ROOT } from "../../scripts/i18n.mjs";
@@ -38,9 +38,7 @@ export function readSession(sessionId) {
 
 export function writeSession(sessionId, data) {
   const f = stateFile(sessionId);
-  if (!f) return;
-  mkdirSync(STATE, { recursive: true });
-  writeFileSync(f, JSON.stringify(data), "utf8");
+  if (f) writeJson(f, data);
 }
 
 export function dropSession(sessionId) {
@@ -134,9 +132,18 @@ function readJson(f) {
   }
 }
 
+// Hooks of parallel tool calls write the same file; the rename keeps a reader from seeing half of it.
 function writeJson(f, data) {
   mkdirSync(STATE, { recursive: true });
-  writeFileSync(f, JSON.stringify(data), "utf8");
+  const tmp = `${f}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(data), "utf8");
+  try {
+    renameSync(tmp, f);
+  } catch {
+    // Windows refuses while another process has the file open
+    writeFileSync(f, JSON.stringify(data), "utf8");
+    rmSync(tmp, { force: true });
+  }
 }
 
 export function markLimitHit(error) {

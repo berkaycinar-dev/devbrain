@@ -18,7 +18,7 @@ import { msg } from "./i18n.mjs";
 function token() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
   try {
-    return execFileSync("gh", ["auth", "token"], { stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || null;
+    return execFileSync("gh", ["auth", "token"], { timeout: 10_000, stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || null;
   } catch {
     return null;
   }
@@ -41,7 +41,7 @@ async function api(path, tok) {
   if (tok) headers.Authorization = `Bearer ${tok}`;
   let res;
   try {
-    res = await fetch(`https://api.github.com${path}`, { headers });
+    res = await fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(20_000) });
   } catch {
     throw new Error(msg().cli.ghOffline);
   }
@@ -55,14 +55,14 @@ async function api(path, tok) {
 
 async function list(arg) {
   const user = parseUser(arg);
-  const tok = token();
+  let tok = token();
   // With a token and the user's own account, include private repos
   let me = null;
   if (tok) {
     try {
       me = (await api("/user", tok)).data.login;
     } catch {
-      /* invalid token: fall back to the public list */
+      tok = null; // invalid token: fall back to the public list
     }
   }
   const own = me && me.toLowerCase() === user.toLowerCase();
@@ -166,7 +166,7 @@ function cloneInto(run, owner, repo, tok) {
     writeManifest(run, m); // cleanup knows this path even if the clone is interrupted
   }
   // Full history (for commit style and dates), but large file contents are fetched on demand.
-  execFileSync("git", ["clone", "--quiet", "--filter=blob:limit=1m", url, dir], { env, stdio: ["ignore", "ignore", "pipe"] });
+  execFileSync("git", ["clone", "--quiet", "--filter=blob:limit=1m", url, dir], { env, timeout: 600_000, stdio: ["ignore", "ignore", "pipe"] });
   return dir;
 }
 

@@ -13,6 +13,10 @@ import { KEYS, ROOT, field, frontmatter, isValue, msg } from "./i18n.mjs";
 const PROJ = join(ROOT, "30-Projects");
 const LOCAL = join(ROOT, ".claude", "settings.local.json");
 const norm = (p) => resolve(p).replace(/\\/g, "/");
+// Windows does not tell C:/dev/App and c:/dev/app apart.
+const pathKey = (p) => (process.platform === "win32" ? p.toLowerCase() : p);
+const hasPath = (list, path) => list.some((x) => pathKey(x) === pathKey(path));
+const SLUG = /^[a-z0-9][a-z0-9._-]*$/i;
 
 // "C:\a\b (note) + C:\c" → ["C:/a/b", "C:/c"]
 export function parsePaths(v) {
@@ -87,7 +91,7 @@ function setDirs(fn) {
   const s = readLocal();
   s.permissions ??= {};
   const cur = (s.permissions.additionalDirectories ?? []).map(norm);
-  s.permissions.additionalDirectories = [...new Set(fn(cur))];
+  s.permissions.additionalDirectories = fn(cur).filter((x, i, all) => all.findIndex((y) => pathKey(y) === pathKey(x)) === i);
   mkdirSync(join(ROOT, ".claude"), { recursive: true });
   writeFileSync(LOCAL, JSON.stringify(s, null, 2) + "\n", "utf8");
 }
@@ -99,7 +103,7 @@ export function addPath(text, path) {
   if (!fm) return `---\npath: ${path}\n---\n\n${t}`;
   const old = field(frontmatter(t), "path");
   const line = new RegExp(`^(${KEYS.path.join("|")}):.*$`, "m");
-  if (parsePaths(old).includes(path)) return t;
+  if (hasPath(parsePaths(old), path)) return t;
   // A template placeholder ("<absolute path…>") is replaced, a real path is kept.
   const value = parsePaths(old).length ? `${old} + ${path}` : path;
   const body = line.test(fm[1]) ? fm[1].replace(line, (_, k) => `${k}: ${value}`) : `${fm[1]}\npath: ${value}`;
@@ -109,6 +113,7 @@ export function addPath(text, path) {
 function link(slug, pathArg) {
   const t = msg().cli;
   if (!slug || !pathArg) throw new Error(t.linkUsage);
+  if (!SLUG.test(slug)) throw new Error(t.projectNotFound(slug));
   if (!isAbsolute(pathArg)) throw new Error(t.pathAbsolute);
   const path = norm(pathArg);
   const rel = relative(ROOT, path);
@@ -132,19 +137,19 @@ function unlink(slug) {
   if (!slug) throw new Error(t.unlinkUsage);
   const p = projects().find((x) => x.slug === slug);
   if (!p) throw new Error(t.projectNotFound(slug));
-  setDirs((d) => d.filter((x) => !p.paths.includes(x)));
+  setDirs((d) => d.filter((x) => !hasPath(p.paths, x)));
   console.log(t.unlinked(slug));
 }
 
 export function status() {
-  const allowed = new Set((readLocal().permissions?.additionalDirectories ?? []).map(norm));
+  const allowed = (readLocal().permissions?.additionalDirectories ?? []).map(norm);
   return projects()
     .filter((p) => p.paths.length && p.active)
     .map((p) => ({
       slug: p.slug,
       paths: p.paths.map((path) => {
         const s = summary(path);
-        return { path, linked: allowed.has(path), summary: s.text, dirty: s.dirty };
+        return { path, linked: hasPath(allowed, path), summary: s.text, dirty: s.dirty };
       }),
     }));
 }

@@ -78,7 +78,7 @@ Read all `Project.md` files together and fill in:
 - `10-Me/Taste.md`: visual style, code style, product approach
 - `40-Patterns/`: solutions repeated in 2+ projects or clearly designed on purpose (`Templates/Pattern.md`), and `_Index.md`
 - `50-Playbook/New-Project.md`: the user's typical project flow, in the order seen in the git histories
-- `60-Lessons/Lessons.md`: lessons from work that was rewritten, reverted or left unfinished
+- `60-Lessons/Lessons.md`: lessons that hold for several projects; those of one project stay in its `Project.md`
 - `10-Me/Profile.md`: "How they think, in one paragraph" and strengths with evidence
 
 Then delete this run's clones with `node scripts/github.mjs clean "<run>"` (other runs are not touched).

@@ -27,6 +27,7 @@ export default {
     language: "Language", // "- Language (…): …" in Profile.md
     topicStatus: { waiting: "waiting", reply: "reply", "no-reminder": "no-reminder" },
     rules: "Rules", // "## Rules" in Project.md
+    lessons: "Problems and lessons", // "## Problems and lessons" in Project.md
     repeated: "\\d+(?:st|nd|rd|th) time", // regex source: "(2nd time: 2026-01-31)" on a rule that had to be corrected again
     // Frontmatter keys and values. Files may use the words of any language.
     keys: {
@@ -69,10 +70,15 @@ export default {
       "Treat an interrupted agent's work as unfinished and check it with git status. Delete the line when the work is done.",
     checkpointEmpty: "The checkpoint is empty: check the last card and the project's git status, and ask the user where things stood.",
     rules: "Rules",
+    inbox: "NEW IN THE INBOX",
+    inboxNote: "Notes the user may have written by hand. Read them, mention them once in one sentence and suggest where they belong; do not move them without asking.",
     reminders: "DATED REMINDERS",
     remindersNote: "Tell the user once, in the first reply; do not repeat it during the session.",
     shelvedWork: (n, days) => `(On the shelf: ${n}. Not touched for ${days}+ days, or undated. Do not bring it up; look in the file if the user asks.)`,
     rulesNote: "Reasons, dates and details: 10-Me/Rules.md, Rules-Detail.md. Read a shortened rule in full before starting work it applies to.",
+    delegate: "Work for Gemini",
+    delegateNote: (kinds) => `Before doing the work yourself or starting an agent: ${kinds} go to Gemini first (node scripts/delegate.mjs run --kind …).`,
+    delegateWeek: (n) => `Handed over in the last 7 days: ${n}.${n ? "" : " Tell the user once."}`,
     profile: "Profile",
     profileNote: "Details: 10-Me/Profile.md",
     projects: "Projects",
@@ -109,11 +115,19 @@ export default {
       "On conflict: the user's explicit request right now > safety and way of working > brand > project > topic file > general preference; within one layer the newer one wins.",
     brandTitle: (slug) => `${slug} brand: the brand comes first, before personal taste`,
     rulesTitle: (slug) => `${slug} rules`,
+    lessonsTitle: (slug) => `${slug} lessons: mistakes made before, not rules`,
     more: "(continued in the file)",
     askProject:
       "The agent prompt does not say which project it is for. Put `project: <slug>` on the first line (its rules are added automatically), or `project: none` if the work belongs to no project.",
+    delegateFirst: (kinds) =>
+      `Can Gemini do this? ${kinds} go there first: node scripts/delegate.mjs run --kind <kind> --project <slug|none> --prompt <file> --cwd <folder>. If it has to be Claude, add a line "claude: <reason>" to the first lines of the prompt and repeat the call.`,
     banned: (text) => `The user's rule: this command must not contain "${text}". Remove that line and try again.`,
     rulesFirst: "The rules for this work have not been shown in this session yet. This is not an error: check that the work follows them, then repeat the same call (each rule set appears once).",
+    workerIntro: (slug, root) => `You are the worker of the project ${slug}. The coordinator handed you a task; do it your own way, by the rules below. Read nothing else in ${root}: its AGENTS.md is for the coordinator. For old decisions, search only ${root}/30-Projects/${slug}/Project.md. Project folders (the first is the main one); follow the AGENTS.md or CLAUDE.md there too:`,
+    workerSafety: "Not without asking: deleting for good, moving in bulk, committing, pushing, sending, publishing or spending money. If the task or a project rule below asks for it, that counts as a yes. Never put secrets (keys, passwords, .env) in a file, commit or report.",
+    workerBanned: (list) => `Never in a commit message, PR or file: ${list.map((x) => `"${x}"`).join(", ")}. This also wins over a default of your tool.`,
+    workerDesign: "Only if the task changes what the user sees, read first:",
+    workerReport: "The task itself is the approval: do not ask about steps inside its scope, choose what is reasonable and say so in the report. If a step is blocked by a permission, do not work around it; finish the rest and report what was blocked. Steps that cannot be undone and were not asked for (deleting, paying, publishing) are not covered.\n\nWhen done, report in at most 10 lines: what was done, how it was checked, what is left or needs a decision. Put new lasting lessons or decisions in the report; do not write to the memory folder, the coordinator does.",
     agentRules: "Rules of the projects named in this task (added automatically). Read them before starting and follow them; list the ones you applied on the first line of your report.",
     debt: (when, prompts, worked) => `Session ending ${when} (${prompts} messages${worked ? ", work was done" : ""}) closed without a session card.`,
     statusContext: "context",
@@ -184,6 +198,7 @@ export default {
     silenced: (n) => `(no-reminder, not counted as stale: ${n})`,
     withRepo: "Open topics linked to a project (repo state)",
     links: "Broken links",
+    unlinked: "Notes no link leads to",
     rules: "Rule format",
     longCards: "Long session cards",
     chars: "characters",
@@ -245,6 +260,8 @@ One fact per line, grouped under these topics. Add the approximate date if you k
     notWritable: "This folder is not writable. Move the clone somewhere you own, such as your home folder.",
     settingsOk: "Hooks are registered",
     settingsBad: ".claude/settings.json is missing or invalid. Restore it: git checkout -- .claude/settings.json",
+    localBad: ".claude/settings.local.json is not valid JSON, so the access to project folders is off. Fix or delete it, then link the projects again.",
+    localGone: (list) => `Folders with access that no longer exist: ${list.join(", ")}`,
     lang: (name) => `Vault language: ${name}`,
     profileReady: "Profile is filled in",
     profileEmpty: "Profile is empty: setup has not been run yet",

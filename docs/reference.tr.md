@@ -8,13 +8,13 @@ Açıp düzenleyebileceğin düz Markdown. Hafıza bunlardır, başka kopyası y
 
 | Klasör | İçerik |
 |---|---|
-| `00-Inbox/` | Ham fikirler |
+| `00-Inbox/` | Ham fikirler; yeni not bir sonraki oturumun başında söylenir |
 | `10-Me/` | Profil, çalışma tarzı, zevk, kurallar |
 | `20-Stack/` | Tercih ettiğin teknolojiler ve nedenleri |
 | `30-Projects/<ad>/` | `Project.md`: amaç, yol, kararlar, kurallar, dersler. Proje bir marka için çalışıyorsa `Brand.md`. |
 | `40-Patterns/` | Tekrar kullandığın çözümler |
 | `50-Playbook/` | Yeni projede genelde izlediğin adımlar |
-| `60-Lessons/` | Hatalar ve öğrettikleri |
+| `60-Lessons/` | Birden çok projede geçerli dersler |
 | `90-Archive/` | Biten projeler, eski oturum kartları, kuralların önceki hâlleri |
 | `Session/` | Oturumlar arası devir ([ayrıntı](usage.tr.md#iş-nerede-izlenir)) |
 
@@ -24,7 +24,9 @@ Açıp düzenleyebileceğin düz Markdown. Hafıza bunlardır, başka kopyası y
 
 | Yol | Görevi |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | Asistana talimatlar (ortak çekirdek, Claude Code eki); İngilizcedir |
+| `AGENTS.md` | Her aracın okuduğu giriş dosyası: kısa bir harita ve her zaman geçerli kurallar; İngilizcedir |
+| `guide/` | Haritanın gösterdiği ayrıntılar: hafızaya kayıt, projede çalışma, araçların yapabildikleri |
+| `CLAUDE.md` | Yalnız Claude Code'u `AGENTS.md`'ye yönlendirir |
 | `.claude/skills/` | Yapabildikleri: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit`, `import-memory`, `update-devbrain` |
 | `.claude/hooks/` | Özeti yükler, kuralları gösterir, mesajları sayar, kapanmamış oturumu not eder |
 | `.agents/skills/` | Başka istemciler için skill yönlendirmeleri |
@@ -41,6 +43,8 @@ node scripts/context.mjs                             # oturum başı özetini g�
 node scripts/project.mjs link <ad> <mutlak-yol>      # proje klasörüne erişim ver
 node scripts/project.mjs unlink <ad>                 # erişimi kaldır
 node scripts/project.mjs status                      # aktif projelerin git özeti
+node scripts/brief.mjs <ad>                          # proje çalışanının işe başlarken okuduğu özet
+node scripts/delegate.mjs report                     # Antigravity modellerine verilen işler (guide/Projects.md)
 node scripts/audit.mjs                               # hafızanın mekanik kontrolü
 node scripts/cards.mjs archive                       # eski oturum kartlarını arşive taşı
 node scripts/init.mjs --lang <dil>                   # vault dili: en, tr

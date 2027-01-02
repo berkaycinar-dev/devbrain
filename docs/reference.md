@@ -8,13 +8,13 @@ Plain Markdown you can open and edit. They are the memory; there is no other cop
 
 | Folder | Holds |
 |---|---|
-| `00-Inbox/` | Raw ideas |
+| `00-Inbox/` | Raw ideas; a new note is mentioned at the next session start |
 | `10-Me/` | Profile, way of working, taste, rules |
 | `20-Stack/` | Technologies you prefer, and why |
 | `30-Projects/<name>/` | `Project.md`: purpose, path, decisions, rules, lessons. `Brand.md` if the project works for a brand. |
 | `40-Patterns/` | Solutions you reuse |
 | `50-Playbook/` | The steps you usually follow in a new project |
-| `60-Lessons/` | Mistakes and what they taught |
+| `60-Lessons/` | Lessons that hold for several projects |
 | `90-Archive/` | Finished projects, old session cards, earlier versions of rules |
 | `Session/` | Handover between sessions ([details](usage.md#where-work-is-tracked)) |
 
@@ -24,7 +24,9 @@ Plain Markdown you can open and edit. They are the memory; there is no other cop
 
 | Path | Purpose |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | Instructions for the assistant (shared core, Claude Code part) |
+| `AGENTS.md` | The entry file every client reads: a short map and the rules that always apply |
+| `guide/` | Details the map points to: saving to memory, working on projects, what each client can do |
+| `CLAUDE.md` | Only points Claude Code to `AGENTS.md` |
 | `.claude/skills/` | What it can do: `setup`, `project-analysis`, `new-project`, `brain`, `brain-audit`, `import-memory`, `update-devbrain` |
 | `.claude/hooks/` | Load the summary, show rules, count messages, note an unclosed session |
 | `.agents/skills/` | Pointers to the skills for other clients |
@@ -41,6 +43,8 @@ node scripts/context.mjs                                # show the session-start
 node scripts/project.mjs link <name> <absolute-path>    # give access to a project folder
 node scripts/project.mjs unlink <name>                  # remove the access
 node scripts/project.mjs status                         # git summary of active projects
+node scripts/brief.mjs <name>                           # what the worker of a project reads first
+node scripts/delegate.mjs report                        # work given to the Antigravity models (guide/Projects.md)
 node scripts/audit.mjs                                  # mechanical checks of the memory
 node scripts/cards.mjs archive                          # move old session cards to the archive
 node scripts/init.mjs --lang <lang>                     # language of the vault: en, tr

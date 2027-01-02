@@ -1,7 +1,7 @@
 // Creates the personal starter files. Never touches a file you have edited.
-//   node scripts/init.mjs                create missing files (the SessionStart hook also does this every session)
+//   node scripts/init.mjs                create missing or blank (0 byte) files (the SessionStart hook also does this every session)
 //   node scripts/init.mjs --lang <lang>  set the vault language (en, tr, …) and rewrite untouched starter files in it
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOCALES, ROOT, msg, normalizeLang } from "./i18n.mjs";
@@ -13,7 +13,7 @@ export function ensureStarter() {
   const created = [];
   for (const [rel, body] of Object.entries(msg().starter)) {
     const p = join(ROOT, rel);
-    if (existsSync(p)) continue;
+    if (existsSync(p) && statSync(p).size) continue;
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, body, "utf8");
     created.push(rel);

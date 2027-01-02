@@ -2,8 +2,8 @@
 // Also picks the topic rules (10-Me/rules/*.md) that apply to the work. Used by .claude/hooks/project-rules.mjs.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { PROJECT_NAME_MIN, PROJECT_RULES_MAX_CHARS } from "./config.mjs";
-import { RE, ROOT, field, frontmatter, msg, rulesSectionOf, section } from "./i18n.mjs";
+import { PROJECT_LESSONS_MAX_CHARS, PROJECT_NAME_MIN, PROJECT_RULES_MAX_CHARS } from "./config.mjs";
+import { RE, ROOT, field, frontmatter, isValue, lessonsSectionOf, msg, rulesSectionOf, section } from "./i18n.mjs";
 import { projects } from "./project.mjs";
 
 // Lower case, with the Turkish dotted/dotless i folded to "i", and forward slashes.
@@ -42,24 +42,26 @@ export const saysNoProject = (text) => RE.noProject.test(text);
 
 const readMd = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
-function block(title, file, raw) {
+function block(title, file, raw, max = PROJECT_RULES_MAX_CHARS) {
   const body = raw.replace(/<!--[\s\S]*?-->/g, "").trim();
   if (!/^- \S/m.test(body)) return null;
-  const cut = body.length > PROJECT_RULES_MAX_CHARS ? `${body.slice(0, body.lastIndexOf("\n", PROJECT_RULES_MAX_CHARS))}\n${msg().hooks.more}` : body;
+  const cut = body.length > max ? `${body.slice(0, Math.max(body.lastIndexOf("\n", max), 0) || max)}\n${msg().hooks.more}` : body;
   return `### ${title} (${file.replace(/\\/g, "/")})\n${cut}`;
 }
 
-// The items of the "## Rules" section. For an engine (type: engine) the brand page (Brand.md) comes first. null if there is neither.
+// The items of the "## Rules" section, then the lessons of the project. For an engine (type: engine) the brand page (Brand.md) comes first. null if there is neither.
 export function projectRules(slug) {
   const dir = join(ROOT, "30-Projects", slug);
   const f = join(dir, "Project.md");
   if (!existsSync(f)) return null;
   const t = msg().hooks;
   const brand = join(dir, "Brand.md");
-  const engine = projects().find((p) => p.slug === slug)?.engine;
+  const text = readMd(f);
+  const engine = isValue(field(frontmatter(text), "type"), "engine");
   const parts = [
     engine && existsSync(brand) ? block(t.brandTitle(slug), brand, readMd(brand)) : null,
-    block(t.rulesTitle(slug), f, rulesSectionOf(readMd(f))),
+    block(t.rulesTitle(slug), f, rulesSectionOf(text)),
+    block(t.lessonsTitle(slug), f, lessonsSectionOf(text), PROJECT_LESSONS_MAX_CHARS),
   ].filter(Boolean);
   return parts.length ? parts.join("\n\n") : null;
 }
@@ -74,26 +76,44 @@ export function projectRules(slug) {
 const TOPIC_FILES = [["10-Me", "rules"], ["50-Playbook"]];
 const commandHas = (command, phrase) => {
   const option = String.raw`(?:\s+-{1,2}[^\s;&|]+(?:\s+(?:"[^"]*"|'[^']*'|[^-\s;&|][^\s;&|]*))?)*?\s+`;
-  return new RegExp(`(?:^|[;&|(\\n]\\s*)${phrase.split(/\s+/).map(esc).join(option)}(?![\\w-])`).test(command);
+  const [program, ...rest] = phrase.split(/\s+/).map(esc);
+  // Also `NAME=value git …`, `/usr/bin/git …` and `& "C:\\…\\git.exe" …`; Windows does not care about case.
+  const env = String.raw`(?:[a-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s;&|"']*)\s+)*`;
+  const exe = String.raw`(?:"(?:[^"\n]*[\\/])?${program}(?:\.exe)?"|(?:[^\s"';&|()=]*[\\/])?${program}(?:\.exe)?)`;
+  return new RegExp(`(?:^|[;&|(\\n])\\s*${env}${[exe, ...rest].join(option)}(?![\\w-])`, "i").test(command);
 };
 
 // Does the terminal command change files? Looks for known forms; it cannot see inside a script that is run.
 const WRITES = [
-  /(?:^|[;&|(\n]\s*|\b(?:sudo|xargs)\s+)(?:tee|cp|mv|rm|patch|truncate|(?:sed|perl)\b[^;&|\n]*?\s-[a-z]*i|git\b[^;&|\n]*?\s(?:apply|restore|checkout\s[^;&|\n]*?--)|set-content|add-content|out-file|copy-item|move-item|remove-item|rename-item|new-item)(?![\w-])/i,
+  /(?:^|[;&|(\n]\s*|\b(?:sudo|xargs)\s+)(?:tee|cp|mv|rm|patch|truncate|(?:sed|perl)\b[^;&|\n]*?\s-[a-z]*i|git\b[^;&|\n]*?\s(?:apply|restore|rm|mv|merge|cherry-pick|checkout\s[^;&|\n]*?--)|set-content|add-content|out-file|copy-item|move-item|remove-item|rename-item|new-item)(?![\w-])/i,
   /(?<![=<>&\d-])>>?\s*["']?(?!\/dev\/null|\$null|&)[^\s"'<>|;&]*[./\\][^\s"'<>|;&]/i, // > file.txt
+  /(?<![=<>&\d-])>>?\s*["']?(?:Makefile|Dockerfile|LICENSE)(?![\w-])/, // the usual names without an extension
   /\bopen\([^)\n]*,\s*(?:mode=)?["'][wax]|write_(?:text|bytes)\(|(?:write|append)File(?:Sync)?\(|\]::(?:Write|Append)All/i, // python, node, .NET
 ];
 export const writesFiles = (command) => WRITES.some((r) => r.test(command));
 
 // Projects of a command that changes files, commits or pushes: the folder paths in it, or the working folder if there is none.
+// A commit or push without a project in its paths (they may only be in the message) also belongs to the working folder.
 export function projectsOfCommand(command, cwd = "", ps = projects()) {
-  if (!commandHas(command, "git commit") && !commandHas(command, "git push") && !writesFiles(command)) return [];
+  const commits = commandHas(command, "git commit") || commandHas(command, "git push");
+  if (!commits && !writesFiles(command)) return [];
   const t = plain(command).replace(/(^|[\s"'=(>])\/([a-z])\//g, "$1$2:/"); // Git Bash: /c/x → c:/x
   const drive = [...t.matchAll(/(?<![a-z])[a-z]:\/[^\s"'`<>|();&]+/g)].map((m) => m[0]);
   // On macOS and Linux "/x/y" may also be a sed pattern, so such a path counts only if it leads to a project.
   const posix = [...t.matchAll(/(?<![\w.:~/-])\/[^\s"'`<>|();&]+/g)].map((m) => m[0]).filter((p) => projectOfPath(p, ps));
   const paths = [...drive, ...posix];
-  return [...new Set((paths.length ? paths : cwd ? [cwd] : []).map((p) => projectOfPath(p, ps)).filter(Boolean))];
+  const found = paths.map((p) => projectOfPath(p, ps)).filter(Boolean);
+  if (!found.length && cwd && (commits || !paths.length)) found.push(projectOfPath(cwd, ps));
+  return [...new Set(found.filter(Boolean))];
+}
+
+// Texts that may not be in a commit or PR, and every file type some topic is about (for scripts/brief.mjs).
+export function topicTriggers() {
+  const fms = TOPIC_FILES.map((parts) => join(ROOT, ...parts))
+    .filter((dir) => existsSync(dir))
+    .flatMap((dir) => readdirSync(dir).filter((n) => n.endsWith(".md")).map((n) => frontmatter(readMd(join(dir, n)))));
+  const all = (key, sep) => [...new Set(fms.flatMap((fm) => field(fm, key).split(sep)).filter(Boolean))];
+  return { banned: all("banned", /\s+\|\s+/), files: all("files", /\s+/) };
 }
 
 export function topicsFor({ tool = "", path = "", command = "" }) {

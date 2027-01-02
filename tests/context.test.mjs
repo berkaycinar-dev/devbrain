@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { CHECKPOINT_LINE_MAX, CONTEXT_BUDGET_BYTES } from "../scripts/config.mjs";
@@ -117,4 +117,13 @@ test("the real vault (if any) is within budget", { skip: !existsSync(join(REPO, 
   const r = run("scripts/context.mjs", { args: ["--stats"] });
   assert.equal(r.code, 0, r.stderr);
   assert.ok(bytes(r.stdout) <= CONTEXT_BUDGET_BYTES, `${bytes(r.stdout)} B`);
+});
+
+test("summary: a new inbox note is mentioned; blank, old and README files are not", () => {
+  const root = makeVault({ "10-Me/Profile.md": "---\nlang: en\n---\n- Name: T\n", "00-Inbox/README.md": "x", "00-Inbox/blank.md": "", "00-Inbox/idea.md": "an idea", "00-Inbox/old.md": "x" });
+  const past = new Date(Date.now() - 10 * 86400000);
+  utimesSync(join(root, "00-Inbox/old.md"), past, past);
+  const { stdout } = run("scripts/context.mjs", { root });
+  assert.match(stdout, /NEW IN THE INBOX[\s\S]*idea\.md/);
+  assert.doesNotMatch(stdout, /README\.md|blank\.md|old\.md/);
 });

@@ -17,6 +17,7 @@ Session/*
 .obsidian/
 .claude/settings.local.json
 .claude/state/
+.claude/worktrees/
 .trash/
 node_modules/
 .DS_Store

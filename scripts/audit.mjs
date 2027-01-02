@@ -1,6 +1,6 @@
 // Read-only audit of the brain: writes to no file.
 //   node scripts/audit.mjs [--json] [--days N]
-// Finds mechanical problems (stale or undated open topics, broken links, rule format, card size and count,
+// Finds mechanical problems (stale or undated open topics, broken links, notes without links, rule format, card size and count,
 // project paths and git state). Whether the content is still true is judged by the brain-audit skill.
 // Limits come from scripts/config.mjs.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -68,7 +68,7 @@ export function isStale(topic, days = TOPIC_STALE_DAYS) {
 function mdFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === ".git" || e.name === "node_modules" || e.name === ".obsidian" || e.name === "state") continue;
+    if (e.name === ".git" || e.name === "node_modules" || e.name === ".obsidian" || e.name === "state" || e.name === "worktrees") continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) mdFiles(p, out);
     else if (e.name.endsWith(".md")) out.push(p);
@@ -79,34 +79,53 @@ function mdFiles(dir, out = []) {
 // What the broken-link scan covers (root files + folders). Example links ("<slug>", "...") are skipped.
 export const LINK_SCAN = {
   files: ["CLAUDE.md", "AGENTS.md", "README.md", "README.tr.md"],
-  dirs: ["00-Inbox", "10-Me", "20-Stack", "30-Projects", "40-Patterns", "50-Playbook", "60-Lessons", "90-Archive", "Session", "Templates", "docs", ".claude/skills", ".agents/skills"],
+  dirs: ["00-Inbox", "10-Me", "20-Stack", "30-Projects", "40-Patterns", "50-Playbook", "60-Lessons", "90-Archive", "Session", "Templates", "docs", "guide", ".claude/skills", ".agents/skills"],
 };
 
+const relOf = (root, p) => relative(root, p).replace(/\\/g, "/");
+
+// Targets of the [[links]] in a file, lower case, without code and example links.
+function linksIn(file) {
+  const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  return [...text.matchAll(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g)]
+    .map((m) => ({ link: m[1].trim(), target: m[1].trim().toLowerCase().replace(/\.md$/, "") }))
+    .filter((l) => !l.target.includes("...") && !l.target.includes("<"));
+}
+
 // Resolves like Obsidian: any .md whose path ends with the target, case-insensitive.
+const matches = (path, target) => path === `${target}.md` || path.endsWith(`/${target}.md`);
+
 export function brokenLinks(root = ROOT) {
   const files = [
     ...LINK_SCAN.files.map((f) => join(root, f)).filter((p) => existsSync(p)),
     ...LINK_SCAN.dirs.flatMap((d) => mdFiles(join(root, d))),
   ];
-  const all = mdFiles(root).map((p) => relative(root, p).replace(/\\/g, "/").toLowerCase());
+  const all = mdFiles(root).map((p) => relOf(root, p).toLowerCase());
   const found = [];
   for (const f of files) {
-    const text = readFileSync(f, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
-    for (const m of text.matchAll(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g)) {
-      const target = m[1].trim().toLowerCase().replace(/\.md$/, "");
-      if (target.includes("...") || target.includes("<")) continue;
-      const hit = all.some((a) => a === `${target}.md` || a.endsWith(`/${target}.md`));
-      if (!hit) found.push({ file: relative(root, f).replace(/\\/g, "/"), link: m[1].trim() });
-    }
+    for (const { link, target } of linksIn(f)) if (!all.some((a) => matches(a, target))) found.push({ file: relOf(root, f), link });
   }
   return found;
+}
+
+// Notes that no note links to and that link to none, so nothing leads to them. The inbox, the archive, session files,
+// READMEs, project and brand pages and the starter files are left out: they are found by their fixed place.
+const NOTE_DIRS = ["10-Me", "20-Stack", "30-Projects", "40-Patterns", "50-Playbook", "60-Lessons"];
+export function unlinkedNotes(root = ROOT) {
+  const starter = new Set(Object.keys(msg().starter));
+  const files = [...NOTE_DIRS, "00-Inbox", "90-Archive", "Session"].flatMap((d) => mdFiles(join(root, d))).map((p) => relOf(root, p));
+  const linked = new Set();
+  for (const f of files)
+    for (const { target } of linksIn(join(root, f)))
+      for (const hit of files.filter((x) => x !== f && matches(x.toLowerCase(), target))) linked.add(f).add(hit);
+  return files.filter((f) => NOTE_DIRS.includes(f.split("/")[0]) && !/(^|\/)(README|Project|Brand)\.md$/i.test(f) && !starter.has(f) && !linked.has(f));
 }
 
 // Routing lines ("- Design work → `10-Me/rules/Design.md`") are not rules.
 const ROUTE = / → `/;
 
 // Contract of short rule + detail pointer: a long line must point to a detail, and the pointer must match a heading in Rules-Detail.md.
-export function ruleFindings(text, detailText = "", rel = "10-Me/Rules.md") {
+export function ruleFindings(text, detailText = "", rel = "10-Me/Rules.md", max = RULE_MAX_CHARS) {
   if (!text) return [];
   const t = msg().audit;
   const anchors = new Set([...(detailText || "").matchAll(/^##+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase()));
@@ -121,7 +140,7 @@ export function ruleFindings(text, detailText = "", rel = "10-Me/Rules.md") {
       const rule = l.replace(RE.whyTail, "").replace(RE.detailRef, "").replace(/^- \d{4}-\d{2}-\d{2}:\s*/, "");
       if (!/^- \d{4}-\d{2}-\d{2}:/.test(l)) issues.push(t.noDate);
       if (!RE.whyTail.test(l)) issues.push(t.noWhy);
-      if (l.length > RULE_MAX_CHARS) {
+      if (l.length > max) {
         if (!refs.length) issues.push(t.tooLong(l.length));
         else if (rule.length > RULE_TEXT_MAX_CHARS) issues.push(t.ruleTooLong(rule.length, RULE_TEXT_MAX_CHARS));
       }
@@ -215,7 +234,11 @@ export function audit({ days = TOPIC_STALE_DAYS } = {}) {
       withRepo: topics.filter((t) => t.repo),
     },
     links: brokenLinks(),
-    rules: ruleFindings(read("10-Me/Rules.md"), read("10-Me/Rules-Detail.md")),
+    unlinked: unlinkedNotes(),
+    rules: [
+      ["10-Me/Rules.md", read("10-Me/Rules.md")],
+      ...[...slugs.keys()].map((s) => [`30-Projects/${s}/Project.md`, rulesSectionOf(read(`30-Projects/${s}/Project.md`) ?? ""), Infinity]), // loaded only for that project, so length does not matter
+    ].flatMap(([rel, text, max]) => ruleFindings(text, read("10-Me/Rules-Detail.md"), rel, max)),
     cards: cardReport(read("Session/Last-Session.md")),
     projects: projectFindings(),
     learning: learning(),
@@ -233,9 +256,10 @@ function human(r, days) {
   sec(t.undated, r.topics.undated, (x) => x.line);
   sec(t.stale(days), r.topics.stale, (x) => `${t.days(x.age)} · [${msg().terms.topicStatus[x.status]}] · ${x.line}`);
   if (r.topics.silenced.length) L.push(`  ${t.silenced(r.topics.silenced.length)}`);
-  sec(t.withRepo, r.topics.withRepo, (x) => `${x.project} · ${x.repo}`);
+  sec(t.withRepo, r.topics.withRepo.filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i), (x) => `${x.project} · ${x.repo}`);
   sec(t.links, r.links, (l) => `${l.file} → [[${l.link}]]`);
-  sec(t.rules, r.rules, (x) => `${x.rule}… (${x.issues.join(", ")})`);
+  sec(t.unlinked, r.unlinked, (f) => f);
+  sec(t.rules, r.rules, (x) => `${x.file}: ${x.rule}… (${x.issues.join(", ")})`);
   sec(t.longCards, r.cards.long, (c) => `${c.title} (${c.chars}/${c.max} ${t.chars})`);
   if (r.cards.toArchive.length) L.push(`  - ${t.tooManyCards(r.cards.count, r.cards.keep, r.cards.toArchive.length)}`);
   sec(t.projects, r.projects, (p) => `${p.slug}: ${p.issue}`);

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { brokenLinks, parseOpenTopics, ruleFindings } from "../scripts/audit.mjs";
-import { LOCALES, RE, normalizeLang, topicStatusOf, vaultLang } from "../scripts/i18n.mjs";
+import { LOCALES, RE, normalizeLang, topicStatusOf, vaultLang, frontmatter, isValue } from "../scripts/i18n.mjs";
 import { skillNames } from "../scripts/adapters.mjs";
 import { withLang } from "../scripts/init.mjs";
 import { addPath } from "../scripts/project.mjs";
@@ -219,9 +219,17 @@ test("global-install replaces the block and stubs of older versions", () => {
 });
 
 test("tracked docs: no broken links, instructions are English", () => {
-  assert.deepEqual(brokenLinks().filter((l) => /^(AGENTS|CLAUDE|README|Templates|docs|\.claude|\.agents)/.test(l.file)), []);
-  for (const f of ["README.md", "AGENTS.md", "CLAUDE.md", "Templates/Project.md", "Templates/Pattern.md", "Templates/Brand.md", "docs/usage.md", "docs/rules.md", "docs/reference.md", ...skillNames().map((s) => `.claude/skills/${s}/SKILL.md`)])
+  assert.deepEqual(brokenLinks().filter((l) => /^(AGENTS|CLAUDE|README|Templates|docs|guide|\.claude|\.agents)/.test(l.file)), []);
+  for (const f of ["README.md", "AGENTS.md", "CLAUDE.md", "guide/Projects.md", "guide/Memory.md", "guide/Clients.md", "Templates/Project.md", "Templates/Pattern.md", "Templates/Brand.md", "docs/usage.md", "docs/rules.md", "docs/reference.md", ...skillNames().map((s) => `.claude/skills/${s}/SKILL.md`)])
     assert.doesNotMatch(read(REPO, f).replace("[Türkçe]", ""), TURKISH, f);
+});
+
+test("AGENTS.md stays a short map, and every file it names exists", () => {
+  const t = read(REPO, "AGENTS.md");
+  assert.ok(t.split("\n").length <= 45 && Buffer.byteLength(t) <= 3500, "move details to guide/ or a skill");
+  assert.equal(read(REPO, "CLAUDE.md").trim(), "@AGENTS.md");
+  for (const [, f] of t.matchAll(/`((?:guide|scripts)\/[\w.-]+)`/g)) assert.ok(existsSync(join(REPO, f)), f);
+  for (const [, s] of t.matchAll(/`([a-z-]+)` skill/g)) assert.ok(skillNames().includes(s), s);
 });
 
 test("tracked docs: relative links and anchors resolve, both languages have the same structure", () => {
@@ -267,4 +275,10 @@ test("imported lines: the mark of both languages is dropped from the summary, th
     }));
     assert.ok(ctx.includes(": Sam\n") && ctx.includes("- Keep it short\n"), ctx);
   }
+});
+
+test("frontmatter: quoted values and the Turkish capital İ", () => {
+  assert.deepEqual(frontmatter('---\nlang: "tr"\n---\n'), { lang: "tr" });
+  assert.equal(normalizeLang('"tr"'), "tr");
+  assert.ok(isValue("AKTİF", "active"));
 });

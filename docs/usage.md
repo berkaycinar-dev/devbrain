@@ -4,7 +4,7 @@
 
 ## Session start
 
-The session-start summary is built from your files and capped at 5.5 KB; the rest is read only when it is needed. An excerpt:
+The session-start summary is built from your files and capped at 5.9 KB; the rest is read only when it is needed. An excerpt:
 
 ```
 === UNFINISHED WORK ===
@@ -76,9 +76,9 @@ node scripts/global-install.mjs --remove    # remove
 
 This writes small pointer files to `~/.claude/skills/` and a marked block to `~/.claude/CLAUDE.md`. Skills of yours with the same name and text outside the block are not touched. The hooks run only in the devbrain folder.
 
-## Codex (experimental)
+## Other AI clients (experimental)
 
-`AGENTS.md` is client-neutral and `.agents/skills/` holds pointers to the skills. There are no hooks for Codex: it runs `node scripts/context.mjs` at the start of a session and opens the rules itself. For access from other folders: `node scripts/global-install.mjs --client codex`. This has not been tested end to end with Codex.
+`AGENTS.md` is the single source of instructions for every client; `CLAUDE.md` only points to it, and `.agents/skills/` holds pointers to the skills. The hooks are set up for Claude Code only: another client runs `node scripts/context.mjs` at the start of a session and opens the rules itself. For access from other folders with Codex: `node scripts/global-install.mjs --client codex`. This has not been tested end to end with Codex.
 
 ## Languages
 

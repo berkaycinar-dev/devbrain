@@ -15,6 +15,7 @@ try {
     }
   }
   dropSession(session_id);
+  dropSession(`rules-${session_id}`); // written by project-rules.mjs
 } catch {
   /* stay silent while closing */
 }

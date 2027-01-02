@@ -49,7 +49,7 @@ export function stub(srcText, { name, source, client, vault = null, global = fal
   ];
   if (client !== "claude")
     lines.push(
-      "For steps specific to Claude Code (hooks, background agents, SendMessage, access via `.claude/settings.local.json`) follow the section \"Clients other than Claude Code\" in `AGENTS.md` at the vault root."
+      "For steps that depend on the client (hooks, background agents, access to folders) follow `guide/Clients.md` at the vault root."
     );
   lines.push(
     "",

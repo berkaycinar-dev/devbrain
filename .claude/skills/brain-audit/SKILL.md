@@ -12,7 +12,7 @@ It looks at whether the content is true, not at technical health: outdated state
 
 ## 1. Collect
 
-- Run `node scripts/audit.mjs`: undated topics and actionable topics older than 7 days (`[no-reminder]` topics do not count as stale), repo state of topics linked to a project (folder missing, not a git repository, no commits and unreachable are separate; "unreachable" does not mean there is no repo), broken `[[links]]`, rule format (date, `— why:`, length), long or too many session cards, inconsistent project records (including an engine without `Brand.md`), rules corrected a second time, similar rules in 3+ projects, rule sets not used for 60+ days, number of sessions closed without a card. These are mechanical findings; you judge what they mean.
+- Run `node scripts/audit.mjs`: undated topics and actionable topics older than 7 days (`[no-reminder]` topics do not count as stale), repo state of topics linked to a project (folder missing, not a git repository, no commits and unreachable are separate; "unreachable" does not mean there is no repo), broken `[[links]]`, notes that no link leads to, rule format (date, `— why:`, length), long or too many session cards, inconsistent project records (including an engine without `Brand.md`), rules corrected a second time, similar rules in 3+ projects, rule sets not used for 60+ days, number of sessions closed without a card. These are mechanical findings; you judge what they mean.
 - Then read: `Session/Open-Topics.md`, `Session/Last-Session.md`, `10-Me/Rules.md`, and the `Project.md` files of the projects mentioned in open topics and recent cards (especially Rules, Decisions and the status). Do not scan the whole vault.
 
 ## 2. Verify
@@ -30,6 +30,7 @@ Every finding gets exactly one class:
 - **outdated**: a source shows a newer state (e.g. the topic says "waiting" but the commit was made or the branch deleted).
 - **contradicting**: two rules or notes say different things on the same subject (e.g. `Rules.md` and the Rules of a `Project.md`).
 - **broken link**: the target is not in the vault.
+- **unlinked**: a note nothing leads to. Suggest the page it belongs on (its `Project.md`, for a topic file `10-Me/Rules-Detail.md`), in a section for related notes; not in the Rules section or in `Session/`, which the scripts read.
 - **wrong place**: a rule for a single project in `Rules.md`; a rule for one kind of work in `Rules.md` (belongs in `10-Me/rules/<Topic>.md`); or long detail in `Rules.md` (belongs in `Rules-Detail.md`).
 - **unrecorded**: the user stated a decision or correction in this session but it is in no file.
 - **forgotten**: an open topic older than 7 days without a clear next step or owner and not `no-reminder`. Also a topic that has turned into a to-do list: suggest moving it to the task tool or the Checkpoint.
